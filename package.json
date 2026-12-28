@@ -1,0 +1,13 @@
+{
+  "name": "fuchou-brawler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FÙCHÓU (Fùchóu / 复仇) - a Screaming Chicken ink-wash kung fu arcade brawler. Floor 1 vertical slice.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "python3 -m http.server 8137",
+    "audio:scan": "node scripts/scan-audio.mjs"
+  },
+  "license": "UNLICENSED"
+}

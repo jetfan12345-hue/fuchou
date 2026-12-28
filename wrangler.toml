@@ -1,0 +1,8 @@
+# Cloudflare Pages config for Fuchou (red-seal-playtest). Binding is applied by Sentry when Don approves deploy.
+name = "red-seal-playtest"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "SC_SCORES_DB"
+database_name = "screamingchkn-scores"
+database_id = "861b9daa-948a-4ad3-b283-ebaf22e9af24"

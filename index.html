@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F3EBD8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='%23C8362B'/%3E%3Cpath d='M9 9h14M16 9v14M10 16h12M9 23h14' stroke='%23F4ECD8' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>FÙCHÓU · Climb the Twelve-Story Ink Pagoda</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="game" aria-label="FÙCHÓU game canvas"></canvas></div>
+
+  <header id="hud">
+    <div class="hud-left"><span class="who">SHEN</span><span id="pips" aria-label="health"></span><span id="hud-bless" class="bless-chip" hidden></span></div>
+    <div class="hud-mid"><span class="lbl">SCORE</span><span id="score">0</span><span id="gold" class="gold-chip" title="Gold" aria-label="Gold"><i class="coin" aria-hidden="true"></i><span id="goldn">0</span></span></div>
+    <div class="hud-right">
+      <span id="clutch" title="CLUTCH multiplier · counters landed"><b>CLUTCH</b> <span id="mult">×1</span> <span id="ccount">· 0</span></span>
+      <button id="btn-mute" class="hud-btn" aria-label="Mute (M)" title="Mute (M)">♪</button>
+      <button id="btn-restart" class="hud-btn" aria-label="Restart (R)" title="Restart (R)">↻</button>
+    </div>
+    <div id="bossbar" hidden><span class="bname" id="bname">IRON WOK ZHU</span><span class="bar"><i id="bosshp"></i></span></div>
+  </header>
+
+  <div id="caption" hidden></div>
+
+  <div id="touch" hidden>
+    <div id="move-stick" role="slider" aria-label="Move stick: left and right walk, up jumps, down ducks, up-right or up-left flying kick" aria-valuetext="none" data-sector="none">
+      <i class="nt" style="--a:0deg"></i><i class="nt" style="--a:45deg"></i><i class="nt" style="--a:90deg"></i><i class="nt" style="--a:135deg"></i>
+      <i class="nt" style="--a:180deg"></i><i class="nt" style="--a:225deg"></i><i class="nt" style="--a:270deg"></i><i class="nt" style="--a:315deg"></i>
+      <span class="stick-knob" aria-hidden="true"></span>
+    </div>
+    <div id="rpad" aria-label="Punch and kick. Swipe down-forward or down-back to foot sweep">
+      <span id="swipe-fx" aria-hidden="true"></span>
+      <span class="sw-hint l" aria-hidden="true">↙</span><span class="sw-hint r" aria-hidden="true">↘</span>
+      <button class="tb p" data-btn="punch" aria-label="Punch" tabindex="-1">P</button>
+      <button class="tb k" data-btn="kick" aria-label="Kick" tabindex="-1">K</button>
+    </div>
+  </div>
+  <div id="sab" aria-hidden="true"></div>
+  <div id="band" aria-hidden="true"></div>
+
+  <section id="title" class="card">
+    <div class="card-in">
+      <div class="title-row">
+        <h1>FÙCHÓU</h1>
+        <div class="chop" aria-label="Screaming Chicken seal">SCREAMING<br>CHICKEN</div>
+      </div>
+      <div class="floorsel" id="floorsel" role="radiogroup" aria-label="Choose a level"></div>
+      <div class="fs-row"><p id="fs-detail" class="fs-detail" aria-live="polite"></p><button class="fs gearbtn" id="btn-gear" aria-expanded="false">GEAR</button><button class="fs gearbtn" id="btn-music" aria-expanded="false">MUSIC</button><button class="fs gearbtn" id="btn-player" aria-expanded="false">PLAYER</button><button class="fs bonus" id="fs-bonus" data-floor="4" role="radio" aria-checked="false">BONUS</button></div>
+      <div class="bonus-picker" id="bonus-picker" role="radiogroup" aria-label="Choose a bonus stage" hidden></div>
+      <div class="gear" id="gear" hidden><p class="gear-note">Tap to wear or take off. Gold is never spent: collect more of a level's gold for a better chest.</p><div id="gear-list"></div></div>
+      <div class="jukebox" id="jukebox" hidden>
+        <div class="jk-head"><b>MUSIC</b><span id="jk-now" aria-live="polite">Pick a track</span></div>
+        <div class="jk-ctrls"><button class="fs" id="jk-play">PLAY</button><button class="fs" id="jk-stop">STOP</button><button class="fs" id="jk-next">NEXT</button><button class="fs gearbtn" id="jk-back">BACK</button></div>
+        <ol class="jk-list" id="jk-list" aria-label="Tracks"></ol>
+      </div>
+      <div class="player" id="player" hidden>
+        <div class="jk-head"><b>PLAYER</b><span id="pl-handle" aria-live="polite">No handle yet</span></div>
+        <div class="pl-set" id="pl-set">
+          <input id="pl-handle-in" class="lb-input" type="text" maxlength="16" autocomplete="nickname" placeholder="HANDLE (3-16)" aria-label="Arcade handle">
+          <button class="fs" id="pl-save" type="button">SAVE</button>
+        </div>
+        <p class="pl-msg" id="pl-msg" aria-live="polite"></p>
+        <dl class="pl-stats" id="pl-stats">
+          <div><dt>RUNS</dt><dd id="pl-runs">0</dd></div>
+          <div><dt>CLEARS</dt><dd id="pl-clears">0</dd></div>
+          <div><dt>BEST SCORE</dt><dd id="pl-best">0</dd></div>
+          <div><dt>BEST GRADE</dt><dd id="pl-grade">-</dd></div>
+          <div><dt>TOTAL SCORE</dt><dd id="pl-total">0</dd></div>
+        </dl>
+        <div class="pl-section">
+          <div class="pl-sub-row"><span class="pl-sub">SECRET WARDROBE</span><span class="pl-badge" id="pl-wardrobe-count">0/10 FOUND</span></div>
+          <div class="pl-wardrobe" id="pl-wardrobe"></div>
+        </div>
+        <div class="pl-section">
+          <div class="pl-sub">MARTIAL PERK</div>
+          <div class="pl-row pl-chips" id="pl-perks"></div>
+          <p class="pl-note" id="pl-perk-desc">No perk active. Pick one for your next run.</p>
+        </div>
+        <details class="pl-sync" id="pl-sync">
+          <summary>DEVICE SYNC CODE (optional)</summary>
+          <p class="pl-code" id="pl-code">No sync code on this device.</p>
+          <div class="pl-row"><button class="fs" id="pl-copy" type="button">COPY CODE</button><button class="fs" id="pl-rotate" type="button">NEW CODE</button></div>
+          <div class="pl-row"><input id="pl-code-in" class="lb-input" type="text" maxlength="39" autocomplete="off" spellcheck="false" placeholder="PASTE SYNC CODE" aria-label="Sync code from another device"><button class="fs" id="pl-restore" type="button">RESTORE</button></div>
+          <p class="pl-note">Save this code to play on another device. If you lose the code and this browser's saved data, the profile cannot be recovered.</p>
+          <p class="pl-msg" id="pl-sync-msg" aria-live="polite"></p>
+        </details>
+        <div class="jk-ctrls"><button class="fs gearbtn" id="pl-back" type="button">BACK</button></div>
+      </div>
+      <p class="story">Lord Black Ink broke your Master's legs, stole the Vermilion Seal and dragged Mei-Lan up the Pagoda. Twelve levels. Start climbing.</p>
+      <ul class="keys desk-only">
+        <li><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> move</li>
+        <li><kbd>J</kbd>/<kbd>Z</kbd> punch · <kbd>K</kbd>/<kbd>X</kbd> kick</li>
+        <li><kbd>Space</kbd>/<kbd>W</kbd>/<kbd>↑</kbd> jump · <b>Jump + Kick</b> = jump kick · <b>Jump + Punch</b> = high punch</li>
+        <li><kbd>U</kbd>/<kbd>O</kbd> (Numpad <kbd>7</kbd>/<kbd>9</kbd>) angled jump left / right · <kbd>Q</kbd>/<kbd>E</kbd> flying kick</li>
+        <li>Double-tap <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> quick dash</li>
+        <li><kbd>S</kbd>/<kbd>↓</kbd> hold to duck · <b>↓ + Kick</b> = foot sweep · <kbd>.</kbd> / <kbd>,</kbd> sweep right / left</li>
+        <li><b>Punch + Kick</b> = flying drop kick (<kbd>L</kbd>)</li>
+        <li><b>Strike on the white flash</b> = CLUTCH counter</li>
+        <li><kbd>R</kbd> restart · <kbd>M</kbd> mute · <kbd>1</kbd>–<kbd>9</kbd> level · <kbd>B</kbd> bonus</li>
+      </ul>
+      <p class="keys touch-only"><b>stick</b> ◀▶ walk · ▲ jump · ▼ duck · ↗ ↖ flying kick · <b>P</b> punch · <b>K</b> kick · swipe <b>↘ ↙</b> on the right = foot sweep · <b>P+K</b> drop kick · <b>P or K on the white flash</b> = CLUTCH</p>
+      <p id="t-bless" class="bless-badge" hidden></p>
+      <button id="btn-start" class="cta"><span id="start-lbl">START</span> <span class="desk-only">· ENTER</span></button>
+      <div class="title-foot"><button id="btn-feedback" class="fb-link" type="button">GIVE FEEDBACK</button></div>
+    </div>
+  </section>
+
+  <section id="dead" class="card" hidden>
+    <div class="card-in small">
+      <h2>DOWN, NOT OUT</h2>
+      <p id="dead-msg">Watch for the white flash, then strike.</p>
+      <p id="dead-target" class="dead-target" hidden></p>
+      <button id="btn-retry" class="cta">RETRY <span class="desk-only">· ANY ATTACK</span></button>
+    </div>
+  </section>
+
+  <section id="clear" class="card" hidden>
+    <div class="card-in clear-in">
+      <div class="clear-body">
+        <div class="title-row"><h2 id="c-title">LEVEL 1 CLEAR</h2><div class="chop">SCREAMING<br>CHICKEN</div></div>
+        <dl class="stats">
+          <div><dt>SCORE</dt><dd id="c-score">0</dd></div>
+          <div><dt>CLUTCH</dt><dd id="c-clutch">0</dd></div>
+          <div><dt>TIME</dt><dd id="c-time">0:00</dd></div>
+          <div><dt>BEST</dt><dd id="c-best">0</dd></div>
+        </dl>
+        <div class="grade-row" id="c-grade-row"><span id="c-grade" class="grade-pill">BRUSH</span><span id="c-combo">BEST COMBO 0</span></div>
+        <p id="c-breakdown" class="breakdown" aria-live="polite"></p>
+        <div class="chest" id="c-chest" aria-live="polite">
+          <span class="chest-art" id="c-chest-art" aria-hidden="true"></span>
+          <div class="chest-txt"><b id="c-item">CHEST</b><small id="c-trophy"></small><small id="c-gold">GOLD +0 · TOTAL 0</small></div>
+          <span class="seal-stamp" id="c-seal" aria-hidden="true" hidden></span>
+        </div>
+        <p id="c-rude" class="rude" hidden>RUDE! +500 · you drop-kicked mid-taunt.</p>
+        <div class="pl-clear" id="pl-clear" hidden>
+          <div class="pl-set" id="pl-prompt">
+            <input id="pl-clear-in" class="lb-input" type="text" maxlength="16" autocomplete="nickname" placeholder="ARCADE HANDLE" aria-label="Arcade handle for high scores">
+            <button class="fs" id="pl-clear-save" type="button">SAVE</button>
+            <button class="fs gearbtn" id="pl-clear-skip" type="button">SKIP</button>
+          </div>
+          <p class="pl-msg" id="pl-clear-msg" aria-live="polite"></p>
+          <div class="lb-panel pl-hof" id="pl-hof" hidden>
+            <div class="lb-head"><b>HALL OF FAME</b><span id="pl-hof-mode" class="lb-badge">LOCAL</span></div>
+            <ol class="lb-list" id="pl-hof-list" aria-label="Hall of Fame"></ol>
+          </div>
+        </div>
+        <div class="lb-bar" id="lb-bar" hidden>
+          <input id="lb-name" class="lb-input" type="text" maxlength="12" autocomplete="nickname" placeholder="INITIALS" aria-label="Initials or name for leaderboard">
+          <button id="btn-lb-post" class="fs" type="button">POST</button>
+          <button id="btn-lb-toggle" class="fs gearbtn" type="button" aria-expanded="false">SCORES</button>
+        </div>
+        <div class="lb-panel" id="lb-panel" hidden>
+          <div class="lb-head"><b id="lb-title">LEVEL 1 SCORES</b><span id="lb-mode" class="lb-badge">LOCAL</span></div>
+          <ol class="lb-list" id="lb-list" aria-label="Leaderboard"></ol>
+        </div>
+        <p class="vig-cap" id="vig-cap">Mei-Lan · still held above</p>
+        <p class="story" id="c-story">A torn strip of Mei-Lan's jade ribbon flutters on the stairs, pointing up. She's fighting her way up too.</p>
+        <div class="btns" id="c-btns">
+          <button id="btn-next" class="cta">CLIMB TO LEVEL 2 <span class="desk-only">· ENTER</span></button>
+          <button id="btn-replay" class="cta ghost">PLAY AGAIN</button>
+          <button id="btn-title" class="cta ghost">LEVEL SELECT</button>
+          <button id="btn-c-feedback" class="cta ghost" type="button">GIVE FEEDBACK</button>
+          <button id="btn-bonus" class="cta bonus-cta" hidden>PLAY BONUS STAGE · TEA HOUSE SMASH</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="bonus-end" class="card" hidden>
+    <div class="card-in small bonus-in">
+      <div class="title-row"><h2>TIME UP!</h2><div class="chop medal" id="b-medal">BRONZE</div></div>
+      <p class="floor" id="b-title">Tea House Smash</p>
+      <dl class="stats">
+        <div><dt>SCORE</dt><dd id="b-score">0</dd></div>
+        <div><dt>BROKEN</dt><dd id="b-broken">0</dd></div>
+        <div><dt>COMBO</dt><dd id="b-combo">0</dd></div>
+        <div><dt>BEST</dt><dd id="b-best">0</dd></div>
+      </dl>
+      <p id="b-new" class="rude" hidden>NEW HIGH SCORE!</p>
+      <p id="b-bless" class="bless-badge"></p>
+      <div class="btns">
+        <button id="btn-bagain" class="cta">PLAY AGAIN <span class="desk-only">· ENTER</span></button>
+        <button id="btn-btitle" class="cta ghost">TITLE</button>
+      </div>
+    </div>
+  </section>
+  <section id="feedback-modal" class="card" hidden role="dialog" aria-modal="true" aria-labelledby="fb-heading">
+    <div class="card-in small fb-in">
+      <div class="fb-head">
+        <h2 id="fb-heading">GIVE FEEDBACK</h2>
+        <button id="fb-close" class="fs gearbtn" type="button" aria-label="Close feedback">CLOSE</button>
+      </div>
+      <p class="fb-note">No login needed. Tell us what hit right, what could be better, or any glitches.</p>
+      <form id="fb-form" class="fb-form" novalidate>
+        <label class="fb-lbl" for="fb-liked">What did you like?</label>
+        <textarea id="fb-liked" class="fb-ta" rows="2" maxlength="1000" placeholder="Combat, music, bosses, secrets..."></textarea>
+        <label class="fb-lbl" for="fb-improve">What could be better?</label>
+        <textarea id="fb-improve" class="fb-ta" rows="2" maxlength="1000" placeholder="Controls, pacing, balance, readability..."></textarea>
+        <label class="fb-lbl" for="fb-glitches">Any glitches?</label>
+        <textarea id="fb-glitches" class="fb-ta" rows="2" maxlength="1000" placeholder="Level, device, what happened..."></textarea>
+        <label class="fb-lbl" for="fb-handle">Handle (optional)</label>
+        <input id="fb-handle" class="lb-input fb-inp" type="text" maxlength="24" autocomplete="nickname" placeholder="Optional handle">
+        <input id="fb-website" class="hp-field" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p id="fb-status" class="fb-status" role="status" aria-live="polite"></p>
+        <div class="btns fb-btns">
+          <button id="fb-submit" class="cta" type="submit">SEND FEEDBACK</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

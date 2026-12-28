@@ -1,0 +1,16 @@
+# Exclude non-public config, migrations, tests, and docs from Cloudflare Pages static assets.
+migrations
+migrations/**
+wrangler.toml
+test
+test/**
+scripts
+scripts/**
+package.json
+package-lock.json
+LEADERBOARD.md
+README.md
+CREDITS.md
+style-card.json
+.git
+.gitignore

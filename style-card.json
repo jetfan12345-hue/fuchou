@@ -1,0 +1,48 @@
+{
+  "name": "FÙCHÓU (Fùchóu / 复仇) - Chinese Ink & Watercolor (Floors 1-5)",
+  "locked": "2026-12-03",
+  "ink_ladder": {
+    "paper_liubai": "#F3EBD8",
+    "clear_wash": "#E4D9C0",
+    "pale_wash": "#C4B49A",
+    "heavy_ink": "#6B5E52",
+    "thick_ink": "#3A342F",
+    "charred_ink": "#161310"
+  },
+  "ink_ladder_note": "Five ink values over warm rice paper. Paper is the reserve (liubai); clear and pale washes are one value split in two for the far plate only.",
+  "accent": {
+    "vermilion": "#C5261A",
+    "vermilion_on_black": "#E24A2A",
+    "rule": "Vermilion ONLY for: chop seals, hit-confirm ticks, CLUTCH freeze-cut slash, score callout seals. Declared hazard exceptions (danger tells): flame tongues on Iron Wok Zhu's oil wave; Lady Jade Pipa's power-chord wind-up arcs and blast (Floor 3). One declared Floor 3 SET exception: the storm-lit vermilion sky behind the slashed opera curtain (phase 2 only, wash under charred clouds). Declared Floor 5 hazard exception (danger tell): the vermilion ink ribbon trail on HIGH flying blades and their vermilion high-lane sight line (duck cue); low blades stay charred ink with charred sparks. One declared STORY exception: jade (#4F7A66, wash #AFC2B0) ONLY for Mei-Lan's ribbon, her gourd cord and a faint green-ink tint in Floor 2 bamboo; never for UI, hit cues or tells. Declared hazard exception (danger tell, all bosses): the vermilion floor bar under a GUARD BREAK wind-up. Levels 5-8 thrown props (lanterns, ink, shockwaves) reuse the Floor 5 lane rules: vermilion ribbon trail + sight line on HIGH throws only. One declared Level 8 SET exception: the Bell-Tower Foundry furnace glow and sparse rising embers in vermilion-on-black (#E24A2A, low alpha). One declared PICKUP exception: gold (#C9962B, deep #8A6418) ONLY for gold coins, ingots and the HUD gold chip; never for UI chrome, hit cues or tells. No other hue enters the game. Levels 9-12 (declared): plain vermilion chop-seal squares on the L10 vault doors (seal rule, no lettering); the reclaimed Vermilion Seal on the L12 throne (story SET exception, one small square + its lamp pool); the Red-Seal Bracer edge and the Vermilion Seal case on the hero (gear trim, like the Seal-tier wraps and robe). L10 thrown seal stamps and L9/L11 gusts follow the Level 5-8 lane rules.",
+    "gold_pickup_only": "#C9962B",
+    "no_other_hues": true,
+    "jade_story_only": "#4F7A66"
+  },
+  "roles": {
+    "hero_silhouette": "charred_ink",
+    "goon_silhouette": "thick_ink body + charred_ink hat",
+    "boss_silhouette": "charred_ink body + heavy_ink apron",
+    "enemy_tell": "paper-white invert body + charred outline + contracting ink ring (no colour, mute-testable)",
+    "far_plate": "clear/pale wash + mi-dots, lots of paper",
+    "mid_plate": "heavy ink axe-cut architecture",
+    "near_props": "thick/charred dry-brush",
+    "twins_silhouette": "twin A charred_ink (round buns), twin B thick_ink (spiked buns + scarf); steel needles in the same ink",
+    "meilan": "charred_ink silhouette + jade ribbon; clear-card vignette = baked once per clear (5-value ink on paper, one small vermilion seal)",
+    "pipa_silhouette": "charred_ink body, robe and plumes; the pipa in heavy_ink with paper strings",
+    "calligraphy_notes": "charred_ink brush quavers; inside the CLUTCH window they flip to the paper-invert tell (paper body + charred outline + contracting ring), never a new hue",
+    "opera_stage": "lacquer = charred_ink with heavy_ink sheen; curtain heavy/thick ink folds with a pale painted peony; paper lanterns; rain = thin thick_ink strokes inside the windows"
+  },
+  "strokes": {
+    "fighters": "filled tapered brush limbs, one ink value per fighter",
+    "outline_on_tell_px": 5,
+    "feibai": "baked dry-brush stroke, white gaps cut with destination-out"
+  },
+  "light": "flat ink painting by default; depth = value ladder + mist. Path 1 exception (stages that opt in via STAGES[id].layers in src/render/layers.js: every stage: Levels 1-8 and Tea House Smash): (1) outdoor stages (L1, L2, L4, L5, L6; L5 night alley keeps its veil light, <= 0.35, because its mid plate already washes the sky): an ink dusk veil baked into the far plate only: sky veil charred_ink to heavy_ink, top alpha <= 0.6, fading to none by 80% of the view height; ground veil heavy_ink to charred_ink from 62% of the view height down, bottom alpha <= 0.3. Indoor stages (L3, L7) instead get a charred_ink ceiling shade, top alpha <= 0.45, gone by 36% of the feet-line height; (2) baked parallax depth plates (far pagodas or spire, misty tree line, bamboo ridge, sea of cloud) in heavy_ink / pale_wash / paper at low alpha, plus at most one nearest plate of out-of-focus occluders in charred_ink (alpha <= 0.8: bamboo stalks L1-L2, side curtain L3, spire column L4, alley post L5, bamboo L6, long scroll L7, foundry column L8; L8 has no ceiling shade, its mid plate already smokes the hall) in front of the world, under the HUD; the near plate fades out within 2 frames whenever a telegraph flash is on screen; (3) light pools as additive paper-white (#F3EBD8) radial sprites at the stage's own lanterns / lights (bridge and gatehouse, pavilion and tea hall, opera lanterns while they hang, light under the spire eaves, tea-house lanterns, alley cord lanterns, lotus blossoms on the water, lit hanging scrolls, furnace mouths), centre alpha <= 0.8; (4) a short hit burst at the impact point (8 frames, never full-screen) on landed hits and goon KOs: paper-white core plus a vermilion (#C5261A) halo, vermilion alpha <= 0.55, as a hit-confirm; (5) soft baked ink contact shadows. Light is paper-white or ink, plus the vermilion hit burst only: no new hue, no blur. Fighters, tells and telegraphs are drawn over the dusk, never darkened. Tea House Smash stays thin: lantern glows, hit burst and shadows only, no plates or near occluder. A low tier drops the far plates, near occluder and live light: it switches on by itself after ~3 s of frames under 40 fps, counted only after the first 2 s, or with ?tier=low.",
+  "type": "System serif stack (Georgia / Songti / serif). No shipped font files.",
+  "perf": {
+    "per_frame_shadowBlur": "forbidden",
+    "ctx_filter": "forbidden",
+    "dpr_cap": 2,
+    "bake": "paper tile, far plate, splats, feathers, seals, slash, feibai, shoji silhouette baked at boot/resize; Path 1: dusk far plate, depth plates, glow and shadow sprites baked per view size"
+  }
+}

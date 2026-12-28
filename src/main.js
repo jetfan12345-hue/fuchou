@@ -12,6 +12,10 @@ import { ITEM_DEFS, SLOTS, TIERS, CHEST_TIER_AT, BASE_STATS, applyLootModifiers,
 import { StickPointer } from './sim/stick.js';
 import { PadFingers } from './sim/swipe.js';
 import { installRemotePad, isTeslaMode, installSoundPill } from './tesla/remotePadBridge.js';
+import { VoiceHooks } from './audio/voiceHooks.js';
+import { shareSealCard, sealGrade, fmtTime } from './sealCard.js';
+import { skipBanner } from './render/judgeFx.js';
+
 
 const qs = new URLSearchParams(location.search);
 const QA = qs.has('qa');
@@ -19,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 
 const save = QA ? new Save(undefined, 'fuchou.progress.v1.qa') : new Save(); // QA runs keep their own slot // fuchou.progress.v1: levels, bests, blessing, gold, loot
 const lbKey = QA ? LB_KEY + '.qa' : LB_KEY;
-let lastClearEntry = null;
+let lastClearEntry = null, lastDead = null, lastClearSeal = null;
 // A level can be started when it is built and unlocked; the bonus stage is always open. ?qa=1 may jump anywhere.
 const canPlay = (id) => canPlayLevel(save.data, id);
 const qsFloor = /[?&#](floor|level)=/.test(location.search + location.hash) ? floorFromQuery(location.search + location.hash) : null;
@@ -31,11 +35,15 @@ function syncLoot() { game.setLoot(lootMods(), gearVisual(save.data.loot.equippe
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new Renderer($('game'), game, { reducedMotion: reduced });
 const audio = new Audio('assets/audio/');
+const voiceHooks = new VoiceHooks(audio);
+voiceHooks.loadManifest(); // tiny manifest; recorded lines load lazily only if listed
+globalThis.__fuchouAudioHooks = voiceHooks;
 audio.arm(); // every gesture unlocks + resumes (iOS Safari), app switches re-resume
 // title card: Mogul's menu loop (silent until it lands) as soon as the first tap unlocks audio
 addEventListener('pointerup', () => { if (game.mode === 'title' && !audio.current) audio.music('bgm_menu'); }, { passive: true });
 const isTouch = qs.has('touch') || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 document.body.classList.toggle('touch', isTouch);
+renderer.touchHints = isTouch;
 document.body.classList.add('on-title');
 $('touch').hidden = !isTouch;
 
@@ -555,9 +563,9 @@ function onEvent(ev) {
       break;
     }
     case 'dash': audio.cue('whoosh_light', { gain: 0.45, rate: 1.35 }); break;
-    case 'dropkick': audio.cue('whoosh_kick', { gain: 0.75 }); if (Math.random() < 0.5) audio.play(Math.random() < 0.5 ? 'sfx_kiai' : 'sfx_kiai_2'); break;
-    case 'ko': audio.cue('ko', { combo: game.combo }); audio.cue('body_drop', { gain: 0.8, delay: 0.06 }); if (ev.last) slowMo(); break;
-    case 'clutch': audio.cue('parry'); audio.cue('body_drop', { gain: 0.45, delay: 0.04 }); if (ev.kind === 'wok') audio.cue('parry', { gain: 0.7 }); if (ev.finisher) slowMo(650); break;
+    case 'dropkick': voiceHooks.trigger('signature_move', { gain: 0.8 }); audio.cue('whoosh_kick', { gain: 0.75 }); if (Math.random() < 0.5) audio.play(Math.random() < 0.5 ? 'sfx_kiai' : 'sfx_kiai_2'); break;
+    case 'ko': if (game.combo > 0 && game.combo % 10 === 0) voiceHooks.trigger('combo_milestone'); audio.cue('ko', { combo: game.combo }); audio.cue('body_drop', { gain: 0.8, delay: 0.06 }); if (ev.last) slowMo(); break;
+    case 'clutch': audio.cue('parry'); audio.cue('body_drop', { gain: 0.45, delay: 0.04 }); if (ev.kind === 'wok') audio.cue('parry', { gain: 0.7 }); if (ev.finisher) { slowMo(650); voiceHooks.trigger('signature_move'); } break;
     case 'flash': audio.play('sfx_flash'); break;
     case 'gong': audio.cue('gong_start', { gain: 0.8 }); audio.duck(-4, 1500); break;
     case 'shoji': audio.play('sfx_shoji'); break;
@@ -569,7 +577,7 @@ function onEvent(ev) {
     case 'gold': save.data.gold += ev.value; if (!ev.auto && game.frame - goldCueAt > 3) { goldCueAt = game.frame; audio.cue(GOLD_CUE.cue, { gain: GOLD_CUE.gain, rate: GOLD_CUE.rate }); } break;
     case 'wave': caption(ev.caption, 4200); break;
     case 'waveClear': audio.play('sfx_wave_clear'); caption(ev.blocked ? 'Break the shoji ▶  (punch it or drop-kick it)' : 'GO ▶', 2200); break;
-    case 'bossIntro': $('caption').hidden = true; audio.music(game.F.bossBgm); markReached('boss', game.floor); break;
+    case 'bossIntro': voiceHooks.trigger('boss_intro_' + (levelOf(game.floor) || 1)); slowMo(reduced ? 300 : 700); $('caption').hidden = true; audio.music(game.F.bossBgm); markReached('boss', game.floor); break;
     case 'start': markReached('floor', game.floor); audio.cue('gong_start', { gain: 0.8 }); audio.music(game.F.bgm, true); if (game.F.bonus) caption(bonusById(game.floor).caption, 2600); break;
     case 'wardrobeDrop': player.unlockWardrobe(ev.id); renderCosmetics(); audio.play('sfx_gong'); break;
     case 'blessingUsed': syncBlessing(); caption(`${ev.medal} BLESSING · ${blessingText(ev.medal)}`, 3200); break;
@@ -615,7 +623,7 @@ function onEvent(ev) {
     case 'lantern': audio.cue('stick_hit', { rate: 0.9 }); audio.play('sfx_kick', { rate: 0.7 }); break;
     case 'tooEarly': audio.cue('block', { gain: 0.6, rate: 0.75 }); break;
     case 'bossKO': audio.cue('ko_impact'); audio.cue('gong_ko', { delay: 0.05 }); audio.duck(-6, 2800); slowMo(900); break;
-    case 'dead': {
+    case 'dead': lastDead = { score: game.score, combo: game.runStats?.maxCombo || 0 }; voiceHooks.trigger('player_ko', { gain: 0.6 }); {
       $('dead-msg').textContent = ev.checkpoint !== 'boss' ? 'Watch for the white flash, then strike.' : levelById(game.floor)?.tip || LEVELS[0].tip;
       const dBest = save.data.best?.[game.floor] || 0, dGr = save.data.bestGrade?.[game.floor];
       const dt = $('dead-target');
@@ -637,6 +645,8 @@ function onEvent(ev) {
       });
       const grade = computeGrade({ continues: ev.run?.continues || 0, damageTaken: ev.run?.damageTaken || 0 });
       recordGrade(save.data, ev.floor, grade);
+      lastClearSeal = { title: 'LEVEL ' + (L?.n || 1) + ' CLEAR', level: 'level-' + (L?.n || 1), score: bd.total, combo: ev.run?.maxCombo || 0, time: fmtTime(ev.time), grade: sealGrade(grade, true), cleared: true, boss: L ? 'Boss down: ' + (LEVELS.find(q => q.id === ev.floor)?.boss || '') : '' };
+      voiceHooks.trigger(grade === 'vermilion' ? 'rank_s' : 'level_clear', { gain: 0.7 });
       const best = Math.max(save.data.best[ev.floor] || 0, bd.total); save.data.best[ev.floor] = best; save.write();
       $('c-score').textContent = bd.total.toLocaleString(); $('c-clutch').textContent = ev.clutch;
       const s = Math.floor(ev.time); $('c-time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -809,6 +819,32 @@ $('fb-form').addEventListener('submit', async (e) => {
   } finally {
     btn.disabled = false;
   }
+});
+
+
+// ---- Vermilion Seal signature button (touch): fires the flying drop kick, same as P+K
+$('btn-seal')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); e.stopPropagation(); audio.unlock();
+  $('btn-seal').classList.add('on');
+  if (game.mode === 'play') game.input.press('drop');
+});
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('btn-seal')?.addEventListener(t, () => $('btn-seal').classList.remove('on'));
+// ---- boss intro banner: tap / any key skips it
+addEventListener('pointerdown', () => skipBanner(renderer.judge), { passive: true });
+addEventListener('keydown', () => skipBanner(renderer.judge), { passive: true });
+// ---- shareable Vermilion Seal Run Card (clear + game over)
+async function doShare(d, msgEl) {
+  if (!d) return;
+  audio.unlock();
+  const r = await shareSealCard(d, renderer.chop);
+  msgEl.textContent = r.saved && r.copied ? 'SAVED & COPIED!' : r.saved ? 'SAVED!' : r.copied ? 'COPIED!' : 'CARD READY';
+  globalThis.__lastSealCard = r.canvas;
+}
+$('btn-seal-card')?.addEventListener('click', () => doShare(lastClearSeal, $('seal-msg')));
+$('btn-dead-seal')?.addEventListener('click', () => {
+  const L = levelById(game.floor), n = levelOf(game.floor);
+  const d = { title: isBonusStage(game.floor) ? 'BONUS RUN' : 'LEVEL ' + n, level: 'level-' + n, score: lastDead?.score ?? game.score, combo: lastDead?.combo ?? 0, time: fmtTime((game.playFrames || 0) / 60), grade: 'C', cleared: false, boss: L && !isBonusStage(game.floor) ? (LEVELS.find(q => q.id === game.floor)?.boss || '') : '' };
+  doShare(d, $('dead-seal-msg'));
 });
 
 layout();

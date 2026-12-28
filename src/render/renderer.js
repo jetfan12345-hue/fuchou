@@ -10,6 +10,7 @@ import { DUEL } from '../sim/duel.js';
 import { L1_LAYERS, L2_LAYERS, L3_LAYERS, L4_LAYERS, L5_LAYERS, L6_LAYERS, L7_LAYERS, L8_LAYERS, L9_LAYERS, L10_LAYERS, L11_LAYERS, L12_LAYERS, BONUS_LAYERS, bakeLayers, bakeGlow, bakeShadow, bakeBurst, newTier, tierStep } from './layers.js';
 import { drawEntity } from './fighters.js';
 import { drawPagoda, drawMid, drawStage, drawBell, drawShoji, drawNear, drawOil, drawWok } from './stage.js';
+import { createJudgeFx, judgeEvent, judgeTick, drawJudgeWorld, drawJudgeOverlay } from './judgeFx.js';
 // Missing stage art throws under node (tests) and on localhost; a deployed build draws Level 1 art instead of freezing.
 const DEV_STAGE_CHECK = typeof window === 'undefined' || ['localhost', '127.0.0.1', ''].includes(globalThis.location?.hostname);
 
@@ -56,6 +57,7 @@ export class Renderer {
     this.combo = { n: 0, pop: 1, t: 0 };
     this.kickY = 0;
     this.kick = 0; this.time = 0;
+    this.judge = createJudgeFx(this.reduced);
     this.bake();
   }
 
@@ -137,6 +139,7 @@ export class Renderer {
   // ---------------------------------------------------------------- FX from sim events
   onEvent(ev) {
     const g = this.g, p = g.player;
+    if (this.judge && this.judge.marks) judgeEvent(this.judge, ev, g);
     switch (ev.type) {
       case 'swing': this.trail(p.x + p.facing * 40, p.y + (ev.kind === 'punch' ? 108 : ev.kind === 'sweep' ? 14 : 70), p.facing, ev.kind === 'punch' ? 0.45 : 0.6); break;
       case 'sweep': this.burst(ev.x + ev.dir * 120, 4, 6, 'dust'); break;
@@ -258,6 +261,7 @@ export class Renderer {
     keep(f.callouts, c => c.life > 0); keep(f.parts, p => p.life > 0);
     for (const c of f.chords) c.t++; keep(f.chords, c => c.t < c.max);
     if (f.counterRings) { for (const r of f.counterRings) r.t++; keep(f.counterRings, r => r.t < r.max); }
+    if (this.judge && this.judge.marks) judgeTick(this.judge, this.g);
     this.kick *= 0.62; if (Math.abs(this.kick) < 0.05) this.kick = 0;
     this.kickY *= 0.68; if (Math.abs(this.kickY) < 0.05) this.kickY = 0;
     for (const s of f.inks) s.life--; keep(f.inks, s => s.life > 0);
@@ -325,6 +329,7 @@ export class Renderer {
       x.drawImage(this.ink[ci], left, gy - INK_TOP);
     }
     for (const s of g.scaffolds) if (s.state !== 'up') drawScaffold(x, s, camX, gy, now);
+    if (this.judge && this.judge.marks) drawJudgeWorld(this.judge, this);
     for (const c of g.cauldrons) drawCauldron(x, c, camX, gy, now, this.steam);
     // ground shadows
     x.fillStyle = rgba(INK.heavy, 0.28);
@@ -778,6 +783,7 @@ export class Renderer {
     if (ms && ms.state === 'taunt') card(ms, MASTER_QUOTE, 'PUNCH + KICK HIM MID-TAUNT');
     const du = g.duel;
     if (du && du.state === 'taunt') card(du, du.def.line, du.def.armor ? 'CLUTCH HIS FLASH TO CRACK THE ARMOR' : 'PUNCH + KICK HIM MID-TAUNT');
+    if (this.judge && this.judge.marks) drawJudgeOverlay(this.judge, this, this.touchHints);
     const m = g.meilan;
     if (m && m.state === 'show' && m.t < 240) this.drawIntroCard({ t: m.t }, 'MEI-LAN', "THE MASTER'S DAUGHTER · KEEPER OF THE VERMILION SEAL", MEI_QUOTE, null, true);
   }

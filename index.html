@@ -37,6 +37,7 @@
       <button class="tb p" data-btn="punch" aria-label="Punch" tabindex="-1">P</button>
       <button class="tb k" data-btn="kick" aria-label="Kick" tabindex="-1">K</button>
     </div>
+    <button id="btn-seal" class="tb seal" type="button" aria-label="Vermilion Seal drop kick" tabindex="-1">SEAL</button>
   </div>
   <div id="sab" aria-hidden="true"></div>
   <div id="band" aria-hidden="true"></div>
@@ -113,6 +114,8 @@
       <h2>DOWN, NOT OUT</h2>
       <p id="dead-msg">Watch for the white flash, then strike.</p>
       <p id="dead-target" class="dead-target" hidden></p>
+      <button id="btn-dead-seal" class="cta ghost seal-share" type="button">SHARE SEAL CARD</button>
+      <p class="seal-msg" id="dead-seal-msg" aria-live="polite"></p>
       <button id="btn-retry" class="cta">RETRY <span class="desk-only">· ANY ATTACK</span></button>
     </div>
   </section>
@@ -158,9 +161,11 @@
         </div>
         <p class="vig-cap" id="vig-cap">Mei-Lan · still held above</p>
         <p class="story" id="c-story">A torn strip of Mei-Lan's jade ribbon flutters on the stairs, pointing up. She's fighting her way up too.</p>
+        <p class="seal-msg" id="seal-msg" aria-live="polite"></p>
         <div class="btns" id="c-btns">
           <button id="btn-next" class="cta">CLIMB TO LEVEL 2 <span class="desk-only">· ENTER</span></button>
           <button id="btn-replay" class="cta ghost">PLAY AGAIN</button>
+          <button id="btn-seal-card" class="cta ghost seal-share" type="button">SHARE SEAL CARD</button>
           <button id="btn-title" class="cta ghost">LEVEL SELECT</button>
           <button id="btn-c-feedback" class="cta ghost" type="button">GIVE FEEDBACK</button>
           <button id="btn-bonus" class="cta bonus-cta" hidden>PLAY BONUS STAGE · TEA HOUSE SMASH</button>

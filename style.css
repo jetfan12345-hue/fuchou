@@ -365,3 +365,16 @@ body.player-open #floorsel, body.player-open .fs-row, body.player-open #gear, bo
 
 /* Tesla center screen: cinema view, phone is the controller */
 body.tesla #touch { display: none !important; }
+
+/* Starfield push: Vermilion Seal signature button, share card feedback, boss banner skip */
+#btn-seal { position: absolute; pointer-events: auto; touch-action: none; width: max(56px, calc(var(--b) * 0.78)); height: max(56px, calc(var(--b) * 0.78));
+  right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(var(--sb) + var(--s) + 6px); border-radius: 12px; border: 2.5px solid var(--verm);
+  background: rgba(197, 38, 26, 0.88); color: var(--paper); font: 900 15px/1 var(--serif); letter-spacing: 1px; transform: rotate(-4deg);
+  animation: sealPulse 1.6s ease-in-out infinite; }
+#btn-seal:active, #btn-seal.on { transform: rotate(-4deg) scale(0.92); background: var(--charred); }
+@keyframes sealPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(197, 38, 26, 0.55); } 50% { box-shadow: 0 0 0 7px rgba(197, 38, 26, 0); } }
+@media (prefers-reduced-motion: reduce) { #btn-seal { animation: none; } }
+body.land #btn-seal { bottom: calc(var(--sb) + var(--s) * 0.5); right: calc(max(12px, env(safe-area-inset-right, 0px)) + var(--b) * 2 + 78px); }
+.seal-share { border-color: var(--verm) !important; color: var(--verm); background: var(--paper) !important; }
+.seal-msg { min-height: 1.1em; margin: 4px 0 0; font-weight: 900; letter-spacing: 1px; color: var(--verm); font-size: 13px; }
+.seal-msg:empty { display: none; }

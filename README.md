@@ -6,7 +6,7 @@ Climb the twelve-story Ink Pagoda as Shen. Fight through ink-wash stages, boss c
 
 - **Play:** https://red-seal-playtest.pages.dev/
 - **Also on itch.io:** https://screamingchkn.itch.io/fuchou
-- **Demo video:** not published on YouTube yet. The local 30-second 16:9 launch cut is `fuchou-launch-16x9-1080p60-v2b.mp4`. Do **not** use https://youtu.be/GstF0pP1NI4 as the Fùchóu demo: that public video is **SpecShip — Ship Specs to Jira Without Duplicates**, 2:17, on @Screaming_Chkn.
+- **Demo video:** https://youtu.be/8evIBX6G-sg
 
 Built starting **December 3, 2026**, after the Ultimate AI Game Hackathon kick-off on **November 30, 2026**. The first commit in the working history is `Floor 1 vertical slice: Misty Pagoda Bridge & Gatehouse` on 2026-12-03.
 

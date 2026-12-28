@@ -7,7 +7,7 @@
 html, body { margin: 0; height: 100vh; height: 100dvh; background: var(--paper); color: var(--charred); font-family: var(--serif); overflow: hidden;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
 #app { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
-#stage { position: absolute; left: 0; top: 0; }
+#stage { position: absolute; left: 0; top: 0; overflow: hidden; }
 canvas { display: block; }
 button { font-family: var(--serif); }
 
@@ -56,7 +56,7 @@ body.port { --b: 66px; --s: 132px; --sb: max(16px, env(safe-area-inset-bottom, 0
 #sab { position: fixed; left: 0; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); visibility: hidden; pointer-events: none; }
 #band { position: fixed; left: 0; bottom: 0; width: 0; height: var(--band); visibility: hidden; pointer-events: none; }
 /* fixed to the bottom of the visible screen, above the stage/canvas (z 6) and below the cards (z 10); never positioned from the top */
-#touch { position: fixed; left: 0; right: 0; bottom: 0; top: auto; height: var(--band); z-index: 6; pointer-events: none; }
+#touch { position: absolute; left: 0; right: 0; bottom: 0; top: auto; height: var(--band); z-index: 6; pointer-events: none; }
 #touch[hidden], body.on-title #touch, body.on-card #touch { display: none !important; }
 #move-stick, #rpad { position: absolute; pointer-events: auto; bottom: var(--sb); touch-action: none; -webkit-tap-highlight-color: transparent; }
 #move-stick *, #rpad * { touch-action: none; }
@@ -87,8 +87,6 @@ body.port { --b: 66px; --s: 132px; --sb: max(16px, env(safe-area-inset-bottom, 0
 .tb.k { left: calc(var(--b) + 40px); bottom: calc(16px + var(--b) * 0.42); }
 .tb.on { background: rgba(22, 19, 16, 0.55); color: var(--paper); transform: scale(0.92); }
 .tb.p.on { background: rgba(197, 38, 26, 0.6); }
-#rpad .sw-hint { position: absolute; bottom: 0; font: 900 15px/1 var(--serif); color: rgba(22, 19, 16, 0.42); pointer-events: none; }
-#rpad .sw-hint.l { left: 2px; } #rpad .sw-hint.r { right: 2px; }
 #swipe-fx { position: absolute; left: 50%; top: 52%; width: 84%; height: 9px; margin: -4.5px 0 0 -42%; border-radius: 5px; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(197, 38, 26, 0), rgba(197, 38, 26, 0.9)); }
 #swipe-fx.r { animation: sw-r 280ms ease-out; }

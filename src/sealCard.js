@@ -60,10 +60,20 @@ export function drawSealCard(canvas, d, sealImg = null) {
 }
 
 export async function shareSealCard(d, sealImg) {
+  const text = shareBlurb(d);
+  // WebKit/iOS Safari drops clipboard user-gesture activation across async canvas.toBlob().
+  // Start the clipboard write synchronously inside the click handler before any await.
+  let copyPromise = Promise.resolve(false);
+  try {
+    if (globalThis.navigator?.clipboard?.writeText) {
+      copyPromise = globalThis.navigator.clipboard.writeText(text).then(() => true, () => false);
+    }
+  } catch { copyPromise = Promise.resolve(false); }
+
   const c = document.createElement('canvas');
   drawSealCard(c, d, sealImg);
   const blob = await new Promise(res => c.toBlob(res, 'image/png'));
-  let saved = false, copied = false;
+  let saved = false;
   if (blob) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -72,9 +82,16 @@ export async function shareSealCard(d, sealImg) {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     saved = true;
   }
-  const text = shareBlurb(d);
-  try { await navigator.clipboard.writeText(text); copied = true; } catch {
-    try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); copied = document.execCommand('copy'); ta.remove(); } catch { copied = false; }
+  let copied = await copyPromise;
+  if (!copied) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      copied = !!document.execCommand('copy');
+      ta.remove();
+    } catch { copied = false; }
   }
   return { saved, copied, blob, text, canvas: c };
 }

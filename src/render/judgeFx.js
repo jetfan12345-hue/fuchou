@@ -3,7 +3,8 @@
 // Pure Canvas 2D drawing + tiny state. Never touches the sim, so replays, QA bots and saves are unchanged.
 import { INK, LEVELS, levelById, levelOf } from '../config.js';
 
-export const BANNER_MS = 1150;
+export const BANNER_MS = 1800;
+export const BANNER_LOCK_MS = 1200;
 const EMBER_CAP = 64, MARK_CAP = 28;
 
 export function createJudgeFx(reduced = false) {
@@ -13,7 +14,7 @@ export function createJudgeFx(reduced = false) {
     arc: null,               // signature sweep { t, dir, x, y }
     embers: Array.from({ length: EMBER_CAP }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 1, verm: false })),
     marks: [],               // floor ink marks { x, r, a, rot }
-    hints: null,             // { t, moved, struck, dashed, sealed, touch }
+    hints: null,             // { t, moved, struck, dashed, sealed, done }
     titleT: 0,
     qa: false,
   };
@@ -26,11 +27,34 @@ export function bossBannerInfo(floor) {
   return { name, sub: (row.sub || '') + (n ? '  ·  LEVEL ' + n + ' BOSS' : ''), level: n };
 }
 
-export function startBanner(J, floor, now) {
+export function startBanner(J, floor, now = performance.now()) {
   const info = bossBannerInfo(floor);
   J.banner = { t0: now, ...info };
 }
-export function skipBanner(J) { if (J.banner) J.banner = null; }
+
+export function isBannerActive(J, now = performance.now()) {
+  if (!J?.banner) return false;
+  if (now - J.banner.t0 >= BANNER_MS) { J.banner = null; return false; }
+  return true;
+}
+
+export function canSkipBanner(J, now = performance.now()) {
+  return !!J?.banner && (now - J.banner.t0) >= BANNER_LOCK_MS;
+}
+
+export function skipBanner(J, now = performance.now(), force = false) {
+  if (!J?.banner) return false;
+  if (!force && !canSkipBanner(J, now)) return false;
+  J.banner = null;
+  return true;
+}
+
+// Hit-test a tap Y (in CSS px relative to #stage top) against the banner band.
+export function hitBanner(J, r, stageCssY) {
+  if (!J?.banner || !r || !r.cssH) return false;
+  const cy = r.cssH * 0.40, half = 68;
+  return stageCssY >= cy - half && stageCssY <= cy + half;
+}
 
 function ember(J, x, y, dir, n, spread = 1) {
   let made = 0;
@@ -75,7 +99,7 @@ export function judgeEvent(J, ev, g) {
     case 'dash': if (J.hints) J.hints.dashed = true; break;
     case 'start':
       J.marks.length = 0; J.banner = null; J.arc = null;
-      J.hints = levelOf(g.floor) === 1 && !g.F?.bonus ? { t: 0, moved: false, struck: false, dashed: false, sealed: false } : null;
+      J.hints = levelOf(g.floor) === 1 && !g.F?.bonus ? { t: 0, moved: false, struck: false, dashed: false, sealed: false, done: false } : null;
       break;
     case 'restart':
       J.marks.length = 0; J.arc = null;
@@ -100,7 +124,7 @@ export function judgeTick(J, g) {
     if (['punch', 'kick', 'drop', 'airkick', 'airpunch', 'sweep'].includes(p.state)) h.struck = true;
     if (h.t > 60 * 14 || (h.moved && h.struck && h.sealed) || g.mode !== 'play' || g.inBoss?.()) h.done = h.t > 60 * 14 || (h.moved && h.struck && h.sealed) || g.inBoss?.();
   }
-  if (J.banner && performance.now() - J.banner.t0 > BANNER_MS) J.banner = null;
+  isBannerActive(J);
   J.titleT++;
 }
 
@@ -150,14 +174,22 @@ function brushBar(x, x0, y, w, h, color) { // tapered ink-brush stroke
   x.quadraticCurveTo(x0 + w * 0.12, y + h * 1.05, x0, y + h * 0.5); x.fill();
 }
 
+function drawCheck(x, cx, cy, sz, color) { // crisp drawn ink check (no emoji glyph)
+  x.save(); x.strokeStyle = color; x.lineWidth = sz * 0.22; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + sz * 0.35, cy + sz * 0.35); x.lineTo(cx + sz, cy - sz * 0.4); x.stroke();
+  x.restore();
+}
+
 // Screen-space overlays: boss banner, first-fight hints, title embers.
 export function drawJudgeOverlay(J, r, touch) {
   const x = r.x, g = r.g, vw = r.viewW, vh = r.viewH, px = (n) => r.px(n);
   if (g.mode === 'title') { drawTitleEmbers(J, r); return; }
-  const b = J.banner;
+  const now = performance.now();
+  const b = isBannerActive(J, now) ? J.banner : null;
   if (b && g.mode !== 'clear') {
-    const t = Math.min(1, (performance.now() - b.t0) / BANNER_MS);
-    const inK = Math.min(1, t / 0.16), outK = t > 0.82 ? 1 - (t - 0.82) / 0.18 : 1;
+    const elapsed = now - b.t0;
+    const t = Math.min(1, elapsed / BANNER_MS);
+    const inK = Math.min(1, t / 0.14), outK = t > 0.86 ? 1 - (t - 0.86) / 0.14 : 1;
     const ease = 1 - Math.pow(1 - inK, 3);
     const barH = px(J.reduced ? 34 : 54) * ease * outK;
     x.save();
@@ -171,9 +203,9 @@ export function drawJudgeOverlay(J, r, touch) {
     brushBar(x, -px(20), cy - bandH / 2 - px(7), vw + px(40), px(9), INK.charred);
     brushBar(x, -px(20), cy + bandH / 2 - px(2), vw + px(40), px(9), INK.verm);
     // crimson seal stamp slams in
-    const s = px(78), sk = 1 + Math.max(0, 1 - (t - 0.12) / 0.14) * (t > 0.12 ? 0.8 : 0);
+    const s = px(78), sk = 1 + Math.max(0, 1 - (t - 0.10) / 0.12) * (t > 0.10 ? 0.8 : 0);
     const sealX = vw - px(this_sr(r)) - s * 0.62;
-    if (t > 0.12) {
+    if (t > 0.10) {
       x.save(); x.translate(sealX, cy); x.rotate(-0.08); x.scale(sk, sk);
       x.drawImage(r.chop, -s / 2, -s / 2, s, s); x.restore();
     }
@@ -187,35 +219,53 @@ export function drawJudgeOverlay(J, r, touch) {
     x.font = '700 ' + px(14) + 'px Georgia, serif'; x.fillStyle = INK.verm;
     x.fillText(b.sub, tx, cy + px(28), maxW);
     x.restore();
+    if (elapsed >= BANNER_LOCK_MS && outK > 0.25) {
+      const hs = px(11), msg = touch ? 'TAP BANNER TO SKIP' : 'ESC / ENTER TO SKIP';
+      x.font = '700 ' + hs + 'px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const mw = x.measureText(msg).width + px(16), my = cy + bandH / 2 + px(20);
+      x.fillStyle = 'rgba(22,19,16,0.78)'; x.fillRect(vw / 2 - mw / 2, my - hs * 0.85, mw, hs * 1.7);
+      x.fillStyle = INK.paper; x.fillText(msg, vw / 2, my + 0.5);
+    }
     x.restore();
   }
   const h = J.hints;
   if (h && !h.done && !b && g.mode === 'play') {
     const steps = touch
-      ? [['moved', 'STICK ◀ ▶  MOVE'], ['struck', 'P / K  STRIKE'], ['sealed', 'SEAL  or  P+K  DROP KICK']]
-      : [['moved', 'A D  MOVE'], ['struck', 'J / K  STRIKE'], ['dashed', 'TAP A A  DASH'], ['sealed', 'L  or  J+K  VERMILION SEAL DROP KICK']];
+      ? [['moved', 'STICK  MOVE'], ['struck', 'P / K  STRIKE'], ['sealed', 'SEAL or P+K  DROP KICK']]
+      : [['moved', 'A D  MOVE'], ['struck', 'J / K  STRIKE'], ['dashed', 'TAP A A  DASH'], ['sealed', 'L or J+K  VERMILION SEAL DROP KICK']];
     const fade = Math.min(1, h.t / 20) * (h.t > 60 * 12 ? Math.max(0, (60 * 14 - h.t) / 120) : 1);
     let fs = px(13);
     x.save(); x.font = '900 ' + fs + 'px Georgia, serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    const labels = steps.map(([k, s]) => (h[k] ? '✓ ' : '') + s);
-    const widths = labels.map(s => x.measureText(s).width + px(18));
-    let total = widths.reduce((a, c) => a + c, 0) + px(6) * (labels.length - 1);
+    const padX = px(18), chkW = px(14);
+    const widths = steps.map(([k, s]) => x.measureText(s).width + padX + (h[k] ? chkW : 0));
+    let total = widths.reduce((a, c) => a + c, 0) + px(6) * (steps.length - 1);
+    let kScale = 1;
     if (total > vw - px(16)) {
-      const k = (vw - px(16)) / total; fs *= k;
+      kScale = (vw - px(16)) / total; fs *= kScale;
       x.font = '900 ' + fs + 'px Georgia, serif';
-      labels.forEach((s, i) => { widths[i] = x.measureText(s).width + px(18) * k; });
-      total = widths.reduce((a, c) => a + c, 0) + px(6) * (labels.length - 1);
+      steps.forEach(([k, s], i) => { widths[i] = x.measureText(s).width + (padX + (h[k] ? chkW : 0)) * kScale; });
+      total = widths.reduce((a, c) => a + c, 0) + px(6) * (steps.length - 1);
     }
     let cx = vw / 2 - total / 2;
-    const y = touch ? r.px(r.safeTop + 58) : r.gy + px(34);
-    if (total > vw - px(12)) { /* shrink handled below */ }
+    let y;
+    if (touch) {
+      // Stay cleanly below any live #caption band so the CLUTCH caption never covers the L1 hints.
+      const capBottom = r.capBottom || 0;
+      const topCss = capBottom > 0 ? capBottom + 24 : (r.safeTop || 0) + 26;
+      const maxCss = Math.max(topCss, (r.feetCss || (r.cssH || 390) * 0.65) - 24);
+      y = r.px(Math.min(topCss, maxCss));
+    } else {
+      y = r.gy + px(34);
+    }
     x.globalAlpha = 0.92 * fade;
-    labels.forEach((s, i) => {
-      const w = widths[i], done = h[steps[i][0]];
+    steps.forEach(([k, s], i) => {
+      const w = widths[i], done = !!h[k];
       x.fillStyle = done ? 'rgba(22,19,16,0.55)' : 'rgba(243,235,216,0.9)';
       x.fillRect(cx, y - fs, w, fs * 2);
       x.strokeStyle = done ? 'rgba(22,19,16,0.4)' : INK.verm; x.lineWidth = px(1.5); x.strokeRect(cx, y - fs, w, fs * 2);
-      x.fillStyle = done ? INK.paper : INK.charred; x.fillText(s, cx + px(9), y + 1);
+      let tx = cx + px(9) * kScale;
+      if (done) { drawCheck(x, tx, y + 1, fs * 0.72, INK.paper); tx += chkW * kScale; }
+      x.fillStyle = done ? INK.paper : INK.charred; x.fillText(s, tx, y + 1);
       cx += w + px(6);
     });
     x.restore();

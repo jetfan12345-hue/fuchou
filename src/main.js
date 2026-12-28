@@ -14,7 +14,7 @@ import { PadFingers } from './sim/swipe.js';
 import { installRemotePad, isTeslaMode, installSoundPill } from './tesla/remotePadBridge.js';
 import { VoiceHooks } from './audio/voiceHooks.js';
 import { shareSealCard, sealGrade, fmtTime } from './sealCard.js';
-import { skipBanner } from './render/judgeFx.js';
+import { isBannerActive, skipBanner, hitBanner } from './render/judgeFx.js';
 
 
 const qs = new URLSearchParams(location.search);
@@ -72,37 +72,59 @@ function chromeSync() { // body classes mirror the real DOM state, so a missed e
   document.body.classList.toggle('on-card', card); document.body.classList.toggle('on-title', title);
   if (isTouch) $('touch').hidden = false;
 }
-function layout() {
-  const W = Math.round(vv?.width || innerWidth), H = Math.round(vv?.height || innerHeight);
+function layout(force = false) {
+  if (isTouch && (window.scrollX || window.scrollY)) { try { window.scrollTo(0, 0); } catch { /* ignore */ } }
+  const W = Math.max(1, Math.round(vv?.width || innerWidth)), H = Math.max(1, Math.round(vv?.height || innerHeight));
+  const ox = Math.round(vv?.offsetLeft || 0), oy = Math.round(vv?.offsetTop || 0);
   const portrait = isTouch && H > W;
   document.body.classList.toggle('port', portrait);
   document.body.classList.toggle('land', isTouch && !portrait);
   chromeSync();
-  const app = $('app'); app.style.width = W + 'px'; app.style.height = H + 'px'; // same box as the canvas + #touch
+  const app = $('app');
+  app.style.left = ox + 'px'; app.style.top = oy + 'px';
+  app.style.width = W + 'px'; app.style.height = H + 'px'; // exact live visualViewport box for canvas, HUD and #touch
+  const appRect = app.getBoundingClientRect();
   const hud = $('hud').getBoundingClientRect();
+  const hudBottom = Math.max(0, hud.bottom - appRect.top);
   const stage = $('stage');
   const baseHud = parseFloat(getComputedStyle(document.body).getPropertyValue('--hud-h')) || 44;
-  const top = !isTouch ? 0 : portrait ? hud.bottom : Math.min(hud.bottom, baseHud + (parseFloat(getComputedStyle($('hud')).paddingTop) || 0));
-  const h = H - top;
+  const top = !isTouch ? 0 : portrait ? hudBottom : Math.min(hudBottom, baseHud + (parseFloat(getComputedStyle($('hud')).paddingTop) || 0));
+  const h = Math.max(1, H - top);
   const band = isTouch ? $('band').offsetHeight : 0;
-  stage.style.top = top + 'px';
-  const key = [W, h, band, portrait, isTouch].join();
-  if (key !== layout.key) { // re-bake only when the box really changed (boss-bar toggles re-enter here often)
+  stage.style.top = top + 'px'; stage.style.width = W + 'px'; stage.style.height = h + 'px';
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  const cvs = $('game');
+  const staleBacking = cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(h * dpr);
+  const key = [W, h, band, portrait, isTouch, dpr].join();
+  if (force || staleBacking || key !== layout.key) { // re-bake only when box or backing store really changed
     layout.key = key;
     renderer.resize(W, h, isTouch ? (portrait ? { wMin: 540, groundCss: band } : { wMax: LAND_WMAX, groundCss: band, above: LAND_ABOVE }) : {});
   }
-  renderer.safeTop = hud.bottom - top;
+  renderer.safeTop = Math.max(0, hudBottom - top);
   const sc = getComputedStyle($('sab'));
   renderer.safeL = parseFloat(sc.paddingLeft) || 0; renderer.safeR = parseFloat(sc.paddingRight) || 0; // side notch / Dynamic Island insets for canvas-drawn cards
   stats.feetY = top + renderer.feetCss; // screen css y of the feet line (QA: rings must sit below it)
-  $('caption').style.top = (hud.bottom + 8) + 'px';
+  $('caption').style.top = (hudBottom + 8) + 'px';
+  if (!$('caption').hidden) renderer.capBottom = Math.max(0, $('caption').getBoundingClientRect().bottom - stage.getBoundingClientRect().top);
 }
-// iOS reports stale sizes mid-rotation: re-measure on every signal, then once more after the layout settles.
-function relayout() { layout(); requestAnimationFrame(layout); setTimeout(layout, 120); setTimeout(layout, 400); }
-addEventListener('resize', layout);
+// iOS reports stale sizes mid-rotation and on URL-bar shifts: re-measure immediately and after layout settles.
+let relayoutTimers = [];
+function relayout() {
+  for (const id of relayoutTimers) clearTimeout(id);
+  relayoutTimers = [];
+  layout();
+  requestAnimationFrame(() => layout());
+  relayoutTimers.push(setTimeout(() => layout(), 120), setTimeout(() => layout(), 300));
+}
+addEventListener('resize', relayout);
 addEventListener('orientationchange', relayout);
-vv?.addEventListener('resize', layout);
+vv?.addEventListener('resize', relayout);
+vv?.addEventListener('scroll', relayout);
 screen.orientation?.addEventListener?.('change', relayout);
+// Block accidental iOS Safari pinch-zoom during frantic multi-touch combat.
+for (const evName of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(evName, (e) => e.preventDefault(), { passive: false });
+}
 
 // ---------------------------------------------------------------- input
 const KEYMAP = {
@@ -340,8 +362,10 @@ $('jk-next').addEventListener('click', () => { audio.unlock(); jkPlay(nextTrack(
 function markReached(kind, id) { if ((kind === 'boss' ? reachBoss : reachFloor)(save.data, id)) save.write(); }
 buildSelector(); buildGear();
 pickFloor(selFloor);
+function bannerFrozen() { return game.mode === 'play' && isBannerActive(renderer.judge); }
 function press(btn, allowTap = true) {
   audio.unlock();
+  if (bannerFrozen()) return; // fighters stay frozen during boss banner; attack/move keys never queue or skip
   if (game.mode === 'title') { if (!HOLDS.includes(btn)) startGame(); return; }
   if (HOLDS.includes(btn)) { game.input.setHeld(btn, true, allowTap); return; }
   game.input.press(btn);
@@ -373,7 +397,8 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyR') { restart(); e.preventDefault(); return; }
   if (e.code === 'KeyM') { toggleMute(); return; }
-  if (e.code === 'Enter') { audio.unlock(); if (game.mode === 'clear') game.input.press('punch'); else startGame(); return; }
+  if (e.code === 'Escape') { if (bannerFrozen()) { if (skipBanner(renderer.judge)) { game.input.clear(); layout(); } e.preventDefault(); } return; }
+  if (e.code === 'Enter') { audio.unlock(); if (bannerFrozen()) { if (skipBanner(renderer.judge)) { game.input.clear(); layout(); } e.preventDefault(); return; } if (game.mode === 'clear') game.input.press('punch'); else startGame(); return; }
   const dg = /^Digit([1-9])$/.exec(e.code), fk = dg ? LEVELS[+dg[1] - 1]?.id : e.code === 'KeyB' ? BONUS_STAGE : null;
   if (game.mode === 'title' && fk) { pickFloor(fk, true); return; }
   if (game.mode === 'clear' && fk === BONUS_STAGE) { audio.unlock(); game.newRun(BONUS_STAGE); return; }
@@ -465,7 +490,7 @@ function toTitle(pick = selFloor) { // back to the title card (selector rebuilt:
 $('btn-restart').addEventListener('click', (e) => { e.currentTarget.blur(); restart(); });
 $('btn-mute').addEventListener('click', (e) => { e.currentTarget.blur(); toggleMute(); });
 syncMuteBtn();
-$('stage').addEventListener('pointerdown', () => { audio.unlock(); if (game.mode === 'dead' || game.mode === 'clear') game.input.press('punch'); });
+$('stage').addEventListener('pointerdown', (e) => { audio.unlock(); if (bannerFrozen()) { const sy = e.clientY - $('stage').getBoundingClientRect().top; if (hitBanner(renderer.judge, renderer, sy) && skipBanner(renderer.judge)) { game.input.clear(); layout(); } return; } if (game.mode === 'dead' || game.mode === 'clear') game.input.press('punch'); });
 
 // ---------------------------------------------------------------- captions + cards
 let capTimer = 0;
@@ -576,8 +601,8 @@ function onEvent(ev) {
     case 'hurt': audio.cue('hurt'); break;
     case 'gold': save.data.gold += ev.value; if (!ev.auto && game.frame - goldCueAt > 3) { goldCueAt = game.frame; audio.cue(GOLD_CUE.cue, { gain: GOLD_CUE.gain, rate: GOLD_CUE.rate }); } break;
     case 'wave': caption(ev.caption, 4200); break;
-    case 'waveClear': audio.play('sfx_wave_clear'); caption(ev.blocked ? 'Break the shoji ▶  (punch it or drop-kick it)' : 'GO ▶', 2200); break;
-    case 'bossIntro': voiceHooks.trigger('boss_intro_' + (levelOf(game.floor) || 1)); slowMo(reduced ? 300 : 700); $('caption').hidden = true; audio.music(game.F.bossBgm); markReached('boss', game.floor); break;
+    case 'waveClear': audio.play('sfx_wave_clear'); caption(ev.blocked ? 'Break the shoji -- punch or drop-kick it' : 'GO!', 2200); break;
+    case 'bossIntro': voiceHooks.trigger('boss_intro_' + (levelOf(game.floor) || 1)); game.input.releaseAll(); game.input.clear(); resetTouch(); $('caption').hidden = true; renderer.capBottom = 0; audio.music(game.F.bossBgm); markReached('boss', game.floor); layout(); break;
     case 'start': markReached('floor', game.floor); audio.cue('gong_start', { gain: 0.8 }); audio.music(game.F.bgm, true); if (game.F.bonus) caption(bonusById(game.floor).caption, 2600); break;
     case 'wardrobeDrop': player.unlockWardrobe(ev.id); renderCosmetics(); audio.play('sfx_gong'); break;
     case 'blessingUsed': syncBlessing(); caption(`${ev.medal} BLESSING · ${blessingText(ev.medal)}`, 3200); break;
@@ -691,16 +716,28 @@ const STEP = 1000 / 60;
 // Final-KO slow-mo: the sim runs at 0.35x for a beat of real time (the sim itself stays deterministic).
 let slowMs = 0;
 function slowMo(ms = 650) { slowMs = Math.max(slowMs, reduced ? ms * 0.5 : ms); }
-let last = performance.now(), acc = 0, voiceI = 0;
+let last = performance.now(), acc = 0, voiceI = 0, wasBanner = false, wasSlow = false;
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
-  pad.tick(performance.now()); // still fingers on P / K commit their tap
-  if (!document.hidden && !stats.paused) acc += slowMs > 0 ? dt * 0.35 : dt;
-  stats.slow = slowMs > 0; slowMs = Math.max(0, slowMs - dt);
+  const now = performance.now();
+  const frozen = game.mode === 'play' && isBannerActive(renderer.judge, now);
+  if (wasBanner && !frozen) { game.input.clear(); layout(); }
+  wasBanner = frozen;
+  if (!frozen) pad.tick(now); // still fingers on P / K commit their tap
+  if (frozen) {
+    acc = 0;
+  } else if (!document.hidden && !stats.paused) {
+    acc += slowMs > 0 ? dt * 0.35 : dt;
+  }
+  const prevSlow = slowMs > 0;
+  stats.slow = prevSlow; slowMs = Math.max(0, slowMs - dt);
+  if (wasSlow && slowMs === 0) layout();
+  wasSlow = slowMs > 0;
   let n = 0;
-  while (acc >= STEP && n < 5) {
+  while (!frozen && acc >= STEP && n < 5) {
     game.step(); renderer.tickFx();
     for (const ev of game.drain()) onEvent(ev);
+    if (game.mode === 'play' && isBannerActive(renderer.judge, performance.now())) { acc = 0; wasBanner = true; break; }
     const b = game.boss;
     if (b && b.state === 'taunt' && b.mouthFlap > 0.9 && game.frame % 5 === 0) audio.play('sfx_voice', { i: voiceI++ });
     const tw = game.twins && game.twins.find(t => t.state === 'taunt' && t.mouthFlap > 0.9);
@@ -825,13 +862,11 @@ $('fb-form').addEventListener('submit', async (e) => {
 // ---- Vermilion Seal signature button (touch): fires the flying drop kick, same as P+K
 $('btn-seal')?.addEventListener('pointerdown', (e) => {
   e.preventDefault(); e.stopPropagation(); audio.unlock();
+  if (bannerFrozen()) return; // never skip or queue attacks during boss intro banner
   $('btn-seal').classList.add('on');
   if (game.mode === 'play') game.input.press('drop');
 });
 for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('btn-seal')?.addEventListener(t, () => $('btn-seal').classList.remove('on'));
-// ---- boss intro banner: tap / any key skips it
-addEventListener('pointerdown', () => skipBanner(renderer.judge), { passive: true });
-addEventListener('keydown', () => skipBanner(renderer.judge), { passive: true });
 // ---- shareable Vermilion Seal Run Card (clear + game over)
 async function doShare(d, msgEl) {
   if (!d) return;

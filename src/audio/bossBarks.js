@@ -90,15 +90,6 @@ export class BossBarks {
     this.load(path).then(bf => { if (bf && performance.now() - at < 350) this.start(bf, 'bark', boss, event, path); });
     return 'loading';
   }
-  // Mash "nope": comedy boing through the same one-voice gate. Cuts a bark still playing so the joke is heard.
-  nope(boss = null) {
-    const c = this.manifest?.shared_sfx?.boing; if (!c) return 'no-clip';
-    const path = this.pathOf(c), buf = this.buffers[path];
-    if (buf && !(buf instanceof Promise)) return this.start(buf, 'sfx', boss, 'tell_mash', path, 0.95) ? 'file' : 'skipped';
-    const at = performance.now();
-    this.load(path).then(bf => { if (bf && performance.now() - at < 350) this.start(bf, 'sfx', boss, 'tell_mash', path, 0.95); });
-    return 'loading';
-  }
   sfx(name, boss = null, gain = 0.9) {
     const c = this.manifest?.shared_sfx?.[name]; if (!c) return 'no-clip';
     if (this.busy()) return 'busy'; // never on top of a voice

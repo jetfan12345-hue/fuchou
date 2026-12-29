@@ -17,8 +17,6 @@ export const TELL = {
   cooldown: 330,    // frames between signature attempts
   firstDelay: 150,  // frames after the taunt before the first signature
   minWindow: 16,    // 267 ms, never under the 250 ms floor
-  armor: 48,        // frames the boss stays armored after a mash (takes no damage)
-  guardBreak: 36,   // frames the masher is locked open, so the signature strike can land
 };
 
 // pose: signature pose drawn while the tell runs. cue: the moment to strike after. fake: extra cues that are NOT the real one.
@@ -78,7 +76,6 @@ export const TellMixin = {
   updateTells() {
     const key = this.tellBossKey(), def = BOSS_TELLS[key];
     if (!def || this.mode !== 'play') return;
-    for (const o of this.tellActors()) if (o.sigArmor > 0) o.sigArmor--;
     const actors = this.tellActors();
     if (!actors.length) { this.sig = null; return; }
     const s = this.sig;
@@ -113,7 +110,6 @@ export const TellMixin = {
   tickSig() {
     const s = this.sig, a = s.actor, p = this.player;
     s.t++;
-    if (s.armor > 0) { s.armor--; for (const o of this.tellActors()) o.sigArmor = s.armor; }
     for (const o of this.tellActors()) if (o.sigCueT != null) o.sigCueT++;
     const st = a.state;
     if (st === 'sigTell' || st === 'sigOpen') {
@@ -177,10 +173,7 @@ export const TellMixin = {
       this.emit('hit', { x: a.x - p.facing * 30, y: a.y + 120, kind, dir: p.facing, target: 'boss' });
       return true;
     }
-    if (e.state === 'sigStrike') {
-      if ((s.armor || 0) > 0 || (e.sigArmor || 0) > 0) return true; // still armored from a mash: no damage
-      return false; // trading blows with the strike: normal damage
-    }
+    if (e.state === 'sigStrike') return false; // trading blows with the strike: normal damage
     if (e.state === 'sigOpen' && e === a || (e.state === 'sigOpen' && this.twins)) {
       // PUNISH: dizzy payoff
       const dmg = m.dmg * 2 + (s.def.level >= 7 ? 6 : 3);
@@ -196,35 +189,18 @@ export const TellMixin = {
       this.stamp('seal', a.x, 150);
       this.tellStats = this.tellStats || { punish: 0, mash: 0 };
       this.tellStats.punish++;
-      s.armor = 0; a.sigArmor = 0;
       this.emit('tellPunish', { boss: s.key, x: a.x, y: 150, dmg });
       if (kind === 'drop') { p.vx = -p.facing * 3; p.vy = Math.max(p.vy, 5); }
       return true;
     }
-    // MASH: too early (tell, fake-out, or the half beat before the window).
-    // L7-L12: the boss turns armored for a beat (no damage), says nope, and the masher is
-    // guard-broken and left open so the signature strike lands. No i-frames on the masher.
-    // L1-L6 keep the lighter mash sting so the early climb does not regress.
+    // MASH: too early (tell, fake-out, or the half beat before the window)
     this.tellStats = this.tellStats || { punish: 0, mash: 0 };
     this.tellStats.mash++;
-    const late = s.def.level >= 7;
-    if (late) { s.armor = TELL.armor; a.sigArmor = TELL.armor; }
-    this.emit('tellMash', { boss: s.key, x: a.x, armor: late ? TELL.armor : 0 });
+    this.emit('tellMash', { boss: s.key, x: a.x });
     const dx = Math.abs(p.x - a.x);
     if (dx < s.def.reach + 30) {
-      if (late) {
-        const sting = 1;
-        p.hp -= sting; this.runStats.damageTaken += sting; if (this.inBoss()) this.runStats.bossDamageTaken += sting;
-        if (p.hp <= 0) { p.hp = 0; this.mode = 'dead'; this.deadT = 0; this.setP('dead'); this.emit('dead', { checkpoint: this.checkpoint }); }
-      } else {
-        this.hurtPlayer(0.5, Math.sign(p.x - a.x) || -a.facing);
-      }
+      this.hurtPlayer(s.def.level <= 6 ? 0.5 : 1, Math.sign(p.x - a.x) || -a.facing); // early bosses: lighter mash penalty
       p.vx = (Math.sign(p.x - a.x) || 1) * 6;
-    }
-    if (late) {
-      p.inv = 0;
-      p.gb = TELL.guardBreak;
-      if (p.state !== 'dead') this.setP('hurt');
     }
     return true;
   },

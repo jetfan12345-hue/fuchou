@@ -312,13 +312,6 @@ export class Game {
     const p = this.player, inp = this.input, h = inp.held;
     if (this.mode === 'dead') return;
     p.t++; if (p.inv > 0) p.inv--; if (p.dashCd > 0) p.dashCd--;
-    if (p.gb > 0) { // tell-mash guard-break: locked open, no attacks, no dodge, no i-frames
-      p.gb--;
-      inp.clear();
-      if (p.state !== 'hurt' && p.state !== 'dead' && p.state !== 'drop') this.setP('hurt');
-      p.vx *= 0.8;
-      return;
-    }
     const air = p.y > 0;
 
     if (p.state === 'punch' || p.state === 'kick') {
@@ -1126,7 +1119,6 @@ export class Game {
 
   damageBoss(d, kind) {
     const b = this.boss; if (!b || b.state === 'ko') return;
-    if ((b.sigArmor || 0) > 0 && kind !== 'tell') return; // mash armor: no damage
     b.hp -= d;
     if (b.hp <= 0) { b.hp = 0; this.bossKO(); return; }
     for (const ph of this.phaseCheck('zhu', b, b.hp / b.maxHp, b.x)) if (ph.frenzy) { b.frenzy = true; this.emit('frenzy'); }

@@ -193,7 +193,7 @@ export class Renderer {
       case 'chord': this.fx.chords.push({ x: ev.x, r: ev.r, t: 0, max: 16 }); break;
       case 'chordBreak': this.burst(ev.x, 300, 26, 'scrap'); this.callout('LANTERNS SHATTER!', ev.x, 330, true, 'seal'); break;
       case 'tellPunish': this.burst(ev.x, 150, 22, 'drop'); this.callout('DIZZY! +150', ev.x, 300, true, 'seal'); break;
-      case 'tellMash': this.callout('NOPE!', ev.x, 300, true, 'seal'); break;
+      case 'tellMash': this.callout('TOO SOON!', ev.x, 300, false); break;
       case 'tooEarly': this.callout('TOO EARLY · WAIT FOR THE FLASH', ev.x, 330, false); break;
       case 'phase2': this.burst(ev.x, 260, 30, 'scrap'); this.callout('THE CURTAIN FALLS!', ev.x, 360, true, 'seal'); break;
       case 'bladeDodge': this.callout(ev.how === 'duck' ? 'DUCK! +100' : 'JUMP! +100', ev.x, ev.y + 60, false); break;
@@ -648,17 +648,6 @@ export class Renderer {
         if (c.fake) { x.globalAlpha = 1 - q; x.fillStyle = INK.heavy; x.font = 'bold 22px serif'; x.fillText('?', sx - 6, top - 34); }
         x.globalAlpha = 1;
       }
-      x.restore();
-    }
-    if ((a.sigArmor || 0) > 0) { // ink armor flash after a mash
-      const k = Math.min(1, a.sigArmor / 48);
-      x.save();
-      x.strokeStyle = rgba(INK.charred, 0.35 + 0.5 * k);
-      x.lineWidth = 5;
-      x.beginPath(); x.ellipse(sx, gy - a.y - 110, 46 + 8 * (1 - k), 78, 0, 0, Math.PI * 2); x.stroke();
-      x.strokeStyle = rgba(INK.paper, 0.8 * k);
-      x.lineWidth = 2;
-      x.beginPath(); x.moveTo(sx - 18, gy - a.y - 150); x.lineTo(sx + 10, gy - a.y - 128); x.stroke();
       x.restore();
     }
     if (st === 'sigDizzy') {

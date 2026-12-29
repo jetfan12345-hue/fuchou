@@ -617,7 +617,7 @@ function onEvent(ev) {
     case 'bossTell': bossBarks.bark(ev.boss, 'tell'); if (ev.first) tellHintOnce(ev.boss, ev.hint); break;
     case 'tellCue': { const cue = ev.cue === 'flex' ? 'flex' : ev.cue; bossBarks.sfx(cue, ev.boss, ev.fake ? 0.6 : 0.9); break; }
     case 'tellPunish': bossBarks.bark(ev.boss, 'dizzy'); bossBarks.sfx('dizzy_stars', ev.boss, 0.7); audio.cue('parry', { gain: 0.6 }); break;
-    case 'tellMash': bossBarks.nope(ev.boss); break; // comedy boing, one voice at a time
+    case 'tellMash': audio.cue('block', { gain: 0.6 }); break;
     case 'hurt': audio.cue('hurt'); break;
     case 'gold': save.data.gold += ev.value; if (!ev.auto && game.frame - goldCueAt > 3) { goldCueAt = game.frame; audio.cue(GOLD_CUE.cue, { gain: GOLD_CUE.gain, rate: GOLD_CUE.rate }); } break;
     case 'wave': caption(ev.caption, 4200); break;

@@ -183,7 +183,6 @@ export const PipaMixin = {
 
   damagePipa(d, kind) {
     const b = this.pipa; if (!this.pipaHittable(b)) return;
-    if ((b.sigArmor || 0) > 0 && kind !== 'tell') return;
     b.hp -= d;
     if (b.hp <= 0) { b.hp = 0; this.pipaKO(); return; }
     for (const ph of this.phaseCheck('pipa', b, b.hp / b.maxHp, b.x)) {

@@ -203,7 +203,6 @@ export const BladesMixin = {
 
   damageMaster(d, kind) {
     const m = this.master; if (!this.masterHittable(m)) return;
-    if ((m.sigArmor || 0) > 0 && kind !== 'tell') return;
     m.hp -= d;
     if (m.hp <= 0) { m.hp = 0; this.masterKO(); return; }
     for (const ph of this.phaseCheck('master', m, m.hp / m.maxHp, m.x)) {

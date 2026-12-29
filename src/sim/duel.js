@@ -210,7 +210,6 @@ export const DuelMixin = {
   // Armor (Iron Bell General): plain hits land at a fraction until a CLUTCH / deflect / drop kick staggers him.
   damageDuel(n, kind) {
     const d = this.duel; if (!this.duelHittable(d)) return;
-    if ((d.sigArmor || 0) > 0 && kind !== 'tell') return; // mash armor: no damage
     if (d.def.armor && d.state !== 'stagger' && d.state !== 'sigDizzy' && !['clutch', 'blade', 'drop', 'tell'].includes(kind)) n *= d.def.armor;
     d.hp -= n;
     if (d.hp <= 0) { d.hp = 0; this.duelKO(); return; }

@@ -54,6 +54,8 @@ test('local/offline leaderboard fallback and remote gating', async () => {
   assert.equal(isRemoteEnabled({ hostname: 'localhost', protocol: 'http:', search: '' }), false);
   assert.equal(isRemoteEnabled({ hostname: 'red-seal-playtest.pages.dev', protocol: 'https:', search: '?qa=1' }), false);
   assert.equal(isRemoteEnabled({ hostname: 'red-seal-playtest.pages.dev', protocol: 'https:', search: '' }), true);
+  assert.equal(isRemoteEnabled({ hostname: 'fuchou-game.pages.dev', protocol: 'https:', search: '?qa=1' }), false);
+  assert.equal(isRemoteEnabled({ hostname: 'fuchou-game.pages.dev', protocol: 'https:', search: '' }), true);
 
   const storage = memStorage();
   const s1 = saveLocalEntry({ board: 'L1', name: 'ACE', score: 4200, timeSec: 50 }, { storage, now: () => 100 });

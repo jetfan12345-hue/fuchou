@@ -228,12 +228,12 @@ test('full scripted Floor 2 playthrough: waves -> Mei-Lan -> Needle Twins -> cle
   if (process.env.F2_STATS) console.log({ secs: (t / 60).toFixed(1), dmgTaken: 999 - g.player.hp, twinStrikes, clutch: g.clutchCount, score: g.score });
 });
 
-test('branding: FÙCHÓU everywhere player-facing; no RED SEAL / Iron Comb; Vermilion Seal stays a story object', async () => {
+test('branding: FÙCHÓU everywhere player-facing; no RED SEAL / RED-SEAL / Iron Comb; Vermilion Seal stays a story object', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
   const root = new URL('../', import.meta.url);
   const files = ['index.html', 'README.md', 'style-card.json', 'package.json', 'CREDITS.md', 'assets/audio/README.md',
     ...readdirSync(new URL('src/', root), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'src/' + f)];
-  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /red seal|iron comb/i, f);
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /red[ -]?seal|iron comb/i, f);
   const html = readFileSync(new URL('index.html', root), 'utf8');
   assert.match(html, /<title>FÙCHÓU/); assert.doesNotMatch(html, /[\u3400-\u9fff]/); assert.match(html, /Vermilion Seal/);
 });

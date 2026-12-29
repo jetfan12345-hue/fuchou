@@ -123,7 +123,7 @@ test('view=levels still ranks by highest cleared level; CORS allowlist intact on
   assert.equal(lv.body.view, 'levels');
   assert.deepEqual(lv.body.rows.map(x => [x.handle, x.highestLevel, x.score]), [['Beta', 7, 3500], ['Alpha', 2, 4000]]);
 
-  assert.deepEqual(ALLOWED_ORIGINS, ['https://screamingchkn.com', 'https://www.screamingchkn.com', 'https://red-seal-playtest.pages.dev']);
+  assert.deepEqual(ALLOWED_ORIGINS, ['https://screamingchkn.com', 'https://www.screamingchkn.com', 'https://red-seal-playtest.pages.dev', 'https://fuchou-game.pages.dev']);
   for (const qs of ['game=fuchou&board=all', 'game=fuchou&view=speed']) {
     for (const o of ALLOWED_ORIGINS) {
       const r = await hof(db, qs, o);

@@ -163,7 +163,7 @@ export const CFG11 = { ...DUEL_FLOOR, scaffolds: [{ x: 1120, h: 240 }, { x: 2180
     W(0, 'vault gate', 'The Vermilion Vault. Palace guards in iron: knock them down, keep your feet.', [R(20, { heavy: true }), Lf(80), R(150)]),
     W(1, 'seal hall', 'Seal stamps fly down the hall: duck the high, jump the low, CLUTCH the white one back.',
       [R(10, { heavy: true }), Lf(60), LP(200, 220)], [V(80, 'high', 1, false, 'seal'), V(180, 'low', -1, false, 'seal'), V(300, 'high', 1, true, 'seal')]),
-    W(2, 'strong room', 'The strong room. Warden Red-Seal guards the stair.', [R(10, { heavy: true }), Lf(30, { heavy: true }), R(120), Lf(170)]),
+    W(2, 'strong room', 'The strong room. Warden Bronze-Lock guards the stair.', [R(10, { heavy: true }), Lf(30, { heavy: true }), R(120), Lf(170)]),
   ] };
 // L11 Midnight Pagoda Roofs: moonlit tiles, a relentless gauntlet of leapers off the eaves.
 export const CFG12 = { ...DUEL_FLOOR, lanterns: [680, 1520, 2360],
@@ -211,7 +211,7 @@ export const FLOORS = {
   9: { n: 9, name: 'Bell-Tower Foundry', bossName: 'IRON BELL GENERAL', boss: 'bell', bgm: 'bgm_l8', bossBgm: 'bgm_b8', funk: true, ...CFG9 },
   // Levels 9-12: final music pass, each level and boss has its own bank track.
   10: { n: 10, name: 'Storm-Swept Cliff Walk', bossName: 'GALE-FIST TWINS', boss: 'gale', bgm: 'bgm_l9', bossBgm: 'bgm_b9', funk: true, ...CFG10 },
-  11: { n: 11, name: 'Vermilion Vault Corridor', bossName: 'WARDEN RED-SEAL', boss: 'warden', bgm: 'bgm_l10', bossBgm: 'bgm_b10', funk: true, ...CFG11 },
+  11: { n: 11, name: 'Vermilion Vault Corridor', bossName: 'WARDEN BRONZE-LOCK', boss: 'warden', bgm: 'bgm_l10', bossBgm: 'bgm_b10', funk: true, ...CFG11 },
   12: { n: 12, name: 'Midnight Pagoda Roofs', bossName: 'GENERAL THOUSAND-SCARS', boss: 'scars', bgm: 'bgm_l11', bossBgm: 'bgm_b11', funk: true, ...CFG12 },
   13: { n: 13, name: 'Summit of the Black Pagoda', bossName: 'LORD BLACK INK', boss: 'blackink', bgm: 'bgm_l12', bossBgm: 'bgm_b12', funk: true, ...CFG13 },
 };
@@ -248,8 +248,8 @@ export const LEVELS = [
   { id: 10, name: 'Storm-Swept Cliff Walk', boss: 'Gale-Fist Twins', sub: 'STORM BROTHERS',
     tip: 'Retry the Gale-Fist Twins. When one vanishes, the other is already behind you: turn, wait for the flash, CLUTCH.',
     story: 'The Twins tumble off the rope bridge into the storm. On the far cliff, a jade ribbon is knotted to the rail.' },
-  { id: 11, name: 'Vermilion Vault Corridor', boss: 'Warden Red-Seal', sub: 'KEEPER OF THE VAULT',
-    tip: 'Retry Warden Red-Seal. Plain hits glance off his lacquer and he answers fast: CLUTCH his flash or send a white seal back.',
+  { id: 11, name: 'Vermilion Vault Corridor', boss: 'Warden Bronze-Lock', sub: 'KEEPER OF THE VAULT',
+    tip: 'Retry Warden Bronze-Lock. Plain hits glance off his lacquer and he answers fast: CLUTCH his flash or send a white seal back.',
     story: "The Warden's keys spill across the vault floor. The empty seal case is still warm: Lord Black Ink is close." },
   { id: 12, name: 'Midnight Pagoda Roofs', boss: 'General Thousand-Scars', sub: 'THE LAST GENERAL',
     tip: 'Retry General Thousand-Scars. He chains his moves without a breath: jump the sweep, duck the high, wait for the flash.',

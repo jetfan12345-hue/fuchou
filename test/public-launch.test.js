@@ -85,6 +85,7 @@ test('CORS allowlist permits only the 3 public origins and blocks wildcard *', a
     'https://screamingchkn.com',
     'https://www.screamingchkn.com',
     'https://red-seal-playtest.pages.dev',
+    'https://fuchou-game.pages.dev',
   ]);
 
   const db = makeD1();

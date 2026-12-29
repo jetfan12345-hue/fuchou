@@ -1,5 +1,5 @@
-# Cloudflare Pages config for Fuchou (red-seal-playtest). Binding is applied by Sentry when Don approves deploy.
-name = "red-seal-playtest"
+# Cloudflare Pages config for Fuchou (fuchou-game). Binding is applied by Sentry when Don approves deploy.
+name = "fuchou-game"
 pages_build_output_dir = "."
 
 [[d1_databases]]

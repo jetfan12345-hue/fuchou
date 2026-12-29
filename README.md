@@ -4,7 +4,7 @@
 
 Climb the twelve-story Ink Pagoda as Shen. Fight through ink-wash stages, boss clashes, gold loot, and ultra-rare cosmetic gear, then chase the global high-score and fastest-clear boards. No account wall before play.
 
-- **Play:** https://red-seal-playtest.pages.dev/
+- **Play:** https://fuchou-game.pages.dev/
 - **Also on itch.io:** https://screamingchkn.itch.io/fuchou
 - **Demo video:** https://youtu.be/8evIBX6G-sg
 

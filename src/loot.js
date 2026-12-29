@@ -49,8 +49,8 @@ export const ITEM_DEFS = {
   // L9-L12 boss trophies (spec B). Shape and ink only on the hero; never text, glyphs or seals on the sprite.
   trophy_gale_ribbon: { id: 'trophy_gale_ribbon', name: 'Gale Charm', slot: 'trophy', tier: 0, boss: 10, technique: null,
     src: 'Loot v2 spec B: twin ribbon tails at the waist, from the Gale-Fist Twins (L9)' },
-  trophy_red_bracer: { id: 'trophy_red_bracer', name: 'Red-Seal Bracer', slot: 'trophy', tier: 0, boss: 11, technique: null,
-    src: 'Loot v2 spec B: forearm band with a vermilion edge, from Warden Red-Seal (L10)' },
+  trophy_red_bracer: { id: 'trophy_red_bracer', name: 'Bronze-Lock Bracer', slot: 'trophy', tier: 0, boss: 11, technique: null,
+    src: 'Loot v2 spec B: forearm band with a vermilion edge, from Warden Bronze-Lock (L10)' },
   trophy_scar_pauldron: { id: 'trophy_scar_pauldron', name: 'Scarred Pauldron', slot: 'trophy', tier: 0, boss: 12, technique: null,
     src: 'Loot v2 spec B: shoulder plate, from General Thousand-Scars (L11)' },
   trophy_vermilion_seal: { id: 'trophy_vermilion_seal', name: 'Vermilion Seal (reclaimed)', slot: 'trophy', tier: 0, boss: 13, technique: null,

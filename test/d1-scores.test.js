@@ -175,7 +175,7 @@ function countingFetch(handler) {
   const f = async (url, opt) => { calls.push({ url, opt }); return handler ? handler(url, opt) : new Response('{}', { status: 503 }); };
   f.calls = calls; return f;
 }
-const remoteLoc = { hostname: 'red-seal-playtest.pages.dev', protocol: 'https:', search: '' };
+const remoteLoc = { hostname: 'fuchou-game.pages.dev', protocol: 'https:', search: '' };
 
 test('client: first clear prompt saves handle once, then every run auto-saves with zero clicks', async () => {
   const storage = memStorage({ 'fuchou.progress.v1': '{"v":1}' });
@@ -198,7 +198,7 @@ test('client: first clear prompt saves handle once, then every run auto-saves wi
 });
 
 test('client: localhost / ?qa=1 make zero network calls and keep a local-only profile; 503 falls back locally', async () => {
-  for (const loc of [{ hostname: 'localhost', protocol: 'http:', search: '' }, { hostname: 'red-seal-playtest.pages.dev', protocol: 'https:', search: '?qa=1' }]) {
+  for (const loc of [{ hostname: 'localhost', protocol: 'http:', search: '' }, { hostname: 'red-seal-playtest.pages.dev', protocol: 'https:', search: '?qa=1' }, { hostname: 'fuchou-game.pages.dev', protocol: 'https:', search: '?qa=1' }]) {
     const storage = memStorage();
     const f = countingFetch();
     const c = createPlayerClient({ storage, fetchImpl: f, loc });

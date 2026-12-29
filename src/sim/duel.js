@@ -36,7 +36,7 @@ export const DUELISTS = {
   gale: { name: 'GALE-FIST TWINS', hp: 80, speed: 3.2, keepAway: [180, 320], reach: 150, lunge: 7, dmg: 2, swap: 0.35,
     moves: ['strike', 'throw', 'sweep'], shots: 2, look: 'gust', lanes: ['high', 'low'],
     line: 'Two fists, one storm. Which of us is behind you, kitchen boy?', phase2: 'THE STORM BREAKS!' },
-  warden: { name: 'WARDEN RED-SEAL', hp: 88, speed: 2.0, keepAway: [140, 240], reach: 160, lunge: 3, dmg: 3, armor: 0.7, pressure: 3,
+  warden: { name: 'WARDEN BRONZE-LOCK', hp: 88, speed: 2.0, keepAway: [140, 240], reach: 160, lunge: 3, dmg: 3, armor: 0.7, pressure: 3,
     moves: ['strike', 'throw', 'strike'], shots: 2, look: 'seal', lanes: ['high', 'low'],
     line: 'Nothing leaves this vault without my seal. Least of all you!', phase2: 'THE VAULT DOORS SLAM!' },
   scars: { name: 'GENERAL THOUSAND-SCARS', hp: 88, speed: 2.6, keepAway: [160, 300], reach: 165, lunge: 5, dmg: 2, chain: 0.4,

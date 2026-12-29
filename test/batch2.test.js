@@ -34,7 +34,7 @@ test('Gale-Fist Twins: the other twin steps out behind you, then the normal wind
   run(g, 30); assert.ok(g.duelFlashing() || d.state !== 'strikeWind' || d.feint, 'the flash still comes');
 });
 
-test('Warden Red-Seal answers plain hits after 3 (others after 5); armor glances plain hits', () => {
+test('Warden Bronze-Lock answers plain hits after 3 (others after 5); armor glances plain hits', () => {
   const g = duel(11, 'warden'), d = g.duel; g.setD('idle');
   const hp0 = d.hp; g.hitDuel({ ...noHit, dmg: 2 }, 'kick'); assert.ok(Math.abs(hp0 - d.hp - 2 * DUELISTS.warden.armor) < 1e-9, 'kick lands at 70%');
   g.setD('idle'); g.hitDuel(noHit, 'punch'); g.setD('idle'); g.hitDuel(noHit, 'punch');

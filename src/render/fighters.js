@@ -411,7 +411,7 @@ const heroExtras = (now, e) => ({
     }
   },
   hand(x, { hand }) { // hand wraps (gear): pale rings around the fist, a vermilion stripe from Inkstone up
-    if (G0(e) === 'red_bracer') { // Red-Seal Bracer: a forearm band just behind the fist, vermilion edge
+    if (G0(e) === 'red_bracer') { // Bronze-Lock Bracer: a forearm band just behind the fist, vermilion edge
       x.beginPath(); x.arc(hand[0] - 7, hand[1], 5.5, 0, Math.PI * 2); x.fill();
       if (!x.__mono) { x.save(); x.strokeStyle = INK.verm; x.lineWidth = 1.6; x.beginPath(); x.arc(hand[0] - 7, hand[1], 5.5, 0, Math.PI * 2); x.stroke(); x.restore(); }
     }

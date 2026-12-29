@@ -7,6 +7,7 @@ export const ALLOWED_ORIGINS = [
   'https://screamingchkn.com',
   'https://www.screamingchkn.com',
   'https://red-seal-playtest.pages.dev',
+  'https://fuchou-game.pages.dev',
 ];
 
 export const JSON_HDR = {

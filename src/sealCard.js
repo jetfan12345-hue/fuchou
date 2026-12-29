@@ -6,7 +6,7 @@ export function sealGrade(grade, cleared = true) { return cleared ? (SEAL_GRADE[
 export function fmtTime(sec) { const s = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
 export function shareBlurb(d) {
-  return 'FÙCHÓU · ' + d.title + ' · Grade ' + d.grade + ' · Score ' + Number(d.score || 0).toLocaleString('en-US') + ' · Best combo ' + (d.combo || 0) + ' · ' + d.time + ' — climb the twelve-story Ink Pagoda: https://red-seal-playtest.pages.dev/';
+  return 'FÙCHÓU · ' + d.title + ' · Grade ' + d.grade + ' · Score ' + Number(d.score || 0).toLocaleString('en-US') + ' · Best combo ' + (d.combo || 0) + ' · ' + d.time + ' — climb the twelve-story Ink Pagoda: https://fuchou-game.pages.dev/';
 }
 
 // d: { title, level, score, combo, time, grade, cleared, boss }
@@ -55,7 +55,7 @@ export function drawSealCard(canvas, d, sealImg = null) {
   x.textAlign = 'center'; x.fillStyle = '#161310'; x.font = '900 26px Georgia, serif';
   x.fillText('GRADE ' + d.grade, gx, 520);
   x.textAlign = 'left'; x.font = '700 24px Georgia, serif'; x.fillStyle = '#3a332c';
-  x.fillText('red-seal-playtest.pages.dev', 60, 575);
+  x.fillText('fuchou-game.pages.dev', 60, 575);
   return canvas;
 }
 

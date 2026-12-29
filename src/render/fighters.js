@@ -177,7 +177,30 @@ export function pose(kind, e, now) {
       case 'ko': P.rot = -1.4 * k(30); P.fa = [-2.5, -2.3]; P.ba = [-2.8, -2.6]; break;
     }
   }
+  if (e.sigPose && /^sig/.test(st)) sigPose(P, e, now);
   return P;
+}
+
+// Signature-tell poses (boss comedy tells). Held still during the tell; dizzy payoff wobbles.
+function sigPose(P, e, now) {
+  const t = e.t ?? 0;
+  if (e.state === 'sigDizzy') { P.lean = -0.3 + Math.sin(now * 0.35) * 0.22; P.fa = [-0.9, -1.6]; P.ba = [-1.4, -2.1]; P.crouch = 4; return; }
+  if (e.state === 'sigStrike') { P.lean = 0.55; P.crouch = 10; P.fa = [1.55, 1.5]; P.ba = [1.2, 1.1]; P.fl = [0.95, 0.3]; return; }
+  const open = e.state === 'sigOpen';
+  switch (e.sigPose) {
+    case 'flex': P.lean = -0.12; P.fa = [2.35, 1.25]; P.ba = [-2.35, -1.25]; P.fl = [0.45, 0.1]; P.bl = [-0.45, -0.1]; break; // double biceps
+    case 'tea': P.lean = 0.28; P.fa = [1.45, 1.55]; P.ba = [1.35, 1.5]; break; // polite offering bow
+    case 'bow': P.lean = 0.55; P.fa = [0.9, 1.2]; P.ba = [-0.6, -0.2]; break; // stage bow
+    case 'count': P.fa = [2.2, 2.9]; P.ba = [0.5, 1.2]; P.lean = -0.05; break; // counting on raised fingers
+    case 'hide': P.crouch = 8; P.lean = 0.1; P.fa = [2.6, 2.2]; P.ba = [2.4, 2.0]; break; // hood pulled down
+    case 'crane': P.fl = [1.35, 2.6]; P.bl = [-0.05, 0]; P.fa = [1.57, 1.57]; P.ba = [-1.57, -1.57]; P.lean = 0.02; break; // one-leg crane
+    case 'hair': P.fa = [2.9, 3.6]; P.ba = [0.4, 1.0]; P.lean = -0.1; break; // hand smoothing the hair
+    case 'wink': case 'blink': P.lean = -0.08; P.fa = [1.2, 2.4]; P.ba = [0.4, 1.0]; break;
+    case 'stamp': P.fa = [1.9, 2.6]; P.ba = [0.6, 1.4]; P.lean = -0.06; break; // seal held up
+    case 'cape': P.lean = -0.2; P.fa = [1.8, 2.2]; P.ba = [-1.8, -2.2]; break; // cape sweep
+  }
+  if (open) P.lean += Math.sin(now * 0.5) * 0.05 + 0.06; // wobbly, open to a punish
+  if (e.sigCueT != null && e.sigCueT < 8) P.crouch += 3; // small jolt on the cue
 }
 
 // Draw a figure skeleton with spec + pose in current fill style.

@@ -177,6 +177,7 @@ export const DuelMixin = {
   },
 
   hitDuel(mv, kind) {
+    if (this.tellHit(this.duel, mv, kind)) return;
     const d = this.duel, p = this.player;
     if (d.state === 'taunt') {
       if (kind === 'drop') {

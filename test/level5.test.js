@@ -36,7 +36,7 @@ test('duck cancels instantly into jump, punch, foot sweep (Down+Kick), drop kick
 
 test('high blade: standing gets hit, ducking passes under it for DUCK! +100', () => {
   let g = f5(); let hp = g.player.hp; bladeAt(g, 'high'); run(g, 40);
-  assert.equal(g.player.hp, hp - BLADE.dmg * g.diff.bossDmg, 'standing: hit');
+  assert.equal(g.player.hp, hp - BLADE.dmg * g.diff.bossDmg * g.easeK(), 'standing: hit');
   g = f5(); hp = g.player.hp; hold(g, 'down', true); g.step(); const s0 = g.score; bladeAt(g, 'high'); run(g, 40);
   assert.equal(g.player.hp, hp, 'ducking: clean'); assert.equal(g.score - s0, BLADE.dodge);
   assert.ok(g.events.some(e => e.type === 'bladeDodge' && e.how === 'duck'));
@@ -44,7 +44,7 @@ test('high blade: standing gets hit, ducking passes under it for DUCK! +100', ()
 
 test('low blade: ducking gets hit, jumping clears it for JUMP! +100', () => {
   let g = f5(); let hp = g.player.hp; hold(g, 'down', true); g.step(); bladeAt(g, 'low'); run(g, 40);
-  assert.equal(g.player.hp, hp - BLADE.dmg * g.diff.bossDmg, 'ducking: hit');
+  assert.equal(g.player.hp, hp - BLADE.dmg * g.diff.bossDmg * g.easeK(), 'ducking: hit');
   g = f5(); hp = g.player.hp; const s0 = g.score; bladeAt(g, 'low', 60); press(g, 'jump'); run(g, 50);
   assert.equal(g.player.hp, hp, 'jumping: clean'); assert.equal(g.score - s0, BLADE.dodge);
   assert.ok(g.events.some(e => e.type === 'bladeDodge' && e.how === 'jump'));

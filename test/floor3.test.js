@@ -114,7 +114,7 @@ test('power chord: CLUTCH on the flash shatters the stage lanterns, staggers her
 test('power chord: ignore it and the blast hurts at close range; poke before the flash and the counter is spoiled', () => {
   const g = bossFight(); setPi(g, 'chordWind', 0, 180); g.player.inv = 0;
   const hp = g.player.hp; run(g, PIPA.chordWind + 2);
-  assert.equal(g.player.hp, hp - 2 * g.diff.bossDmg, 'the blast hit for 2 (x level boss damage)');
+  assert.equal(g.player.hp, hp - 2 * g.diff.bossDmg * g.easeK(), 'the blast hit for 2 (x level boss damage x gentle ease)');
   const h = bossFight(); const b = setPi(h, 'chordWind', 0, 70); h.player.facing = 1;
   run(h, 6); h.input.press('kick'); run(h, 12);
   assert.ok(h.events.some(e => e.type === 'tooEarly'), 'early poke flagged');

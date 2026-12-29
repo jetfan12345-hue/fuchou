@@ -376,3 +376,22 @@ body.land #btn-seal { bottom: calc(var(--sb) + var(--s) * 0.5); right: calc(max(
 .seal-share { border-color: var(--verm) !important; color: var(--verm); background: var(--paper) !important; }
 .seal-msg { min-height: 1.1em; margin: 4px 0 0; font-weight: 900; letter-spacing: 1px; color: var(--verm); font-size: 13px; }
 .seal-msg:empty { display: none; }
+
+/* Landscape phones (Dec 28): clear-card buttons all on screen without scrolling; taller, readable boss HP bar. */
+@media (max-height: 440px) and (orientation: landscape) {
+  .card-in.clear-in { max-width: 800px; padding: 6px 12px; }
+  .clear-in h2 { font-size: 18px; margin: 0; }
+  .clear-in .stats { margin: 3px 0; }
+  .clear-in .chest { padding: 2px 6px; margin: 0 0 2px; }
+  #pl-clear { margin: 2px 0 3px; }
+  #vig-cap { margin: 2px 0 1px; font-size: 11px; }
+  .clear-in .story { display: none; }
+  #c-btns { grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 3px; }
+  #c-btns .cta { grid-column: auto; min-height: 30px; font-size: 11px; padding: 2px 4px; white-space: nowrap; }
+  #c-btns #btn-bonus { grid-column: auto; }
+  #c-btns #btn-next { grid-column: auto; }
+  body { --boss-x: 28px; }
+  #bossbar { bottom: 2px; }
+  #bossbar .bar { height: 14px; border-width: 2px; }
+  #bossbar .bname { font-size: 13px; }
+}

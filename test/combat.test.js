@@ -36,7 +36,7 @@ test('CLUTCH miss: the strike lands and breaks the multiplier', () => {
   const e = goonAt(g, g.player.x + 70, 'windup');
   e.facing = -1; g.ticket.holder = e;
   run(g, GOON.windup + 4);
-  assert.equal(g.player.hp, CFG.player.hp - 1);
+  assert.equal(g.player.hp, CFG.player.hp - 1 * g.easeK()); // gentle ease, Dec 28
   assert.equal(g.mult, 1);
 });
 

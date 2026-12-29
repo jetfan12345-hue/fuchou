@@ -13,6 +13,8 @@ import { StickPointer } from './sim/stick.js';
 import { PadFingers } from './sim/swipe.js';
 import { installRemotePad, isTeslaMode, installSoundPill } from './tesla/remotePadBridge.js';
 import { VoiceHooks } from './audio/voiceHooks.js';
+import { BossBarks } from './audio/bossBarks.js';
+import { BOSS_TELLS } from './sim/tells.js';
 import { shareSealCard, sealGrade, fmtTime } from './sealCard.js';
 import { isBannerActive, skipBanner, hitBanner } from './render/judgeFx.js';
 
@@ -38,6 +40,20 @@ const audio = new Audio('assets/audio/');
 const voiceHooks = new VoiceHooks(audio);
 voiceHooks.loadManifest(); // tiny manifest; recorded lines load lazily only if listed
 globalThis.__fuchouAudioHooks = voiceHooks;
+const bossBarks = new BossBarks(audio, voiceHooks);
+fetch('assets/audio/voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => bossBarks.setManifest(m)).catch(() => {});
+globalThis.__fuchouBarks = bossBarks;
+// First-time tell hints: once per boss, ever (stored locally; QA runs keep their own key).
+const TELL_HINT_KEY = QA ? 'fuchou.tellHints.v1.qa' : 'fuchou.tellHints.v1';
+function tellHintOnce(boss, hint) {
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(TELL_HINT_KEY) || '{}') || {}; } catch { seen = {}; }
+  if (seen[boss]) return false;
+  seen[boss] = 1;
+  try { localStorage.setItem(TELL_HINT_KEY, JSON.stringify(seen)); } catch { /* private mode */ }
+  caption(hint, 3200);
+  return true;
+}
 audio.arm(); // every gesture unlocks + resumes (iOS Safari), app switches re-resume
 // title card: Mogul's menu loop (silent until it lands) as soon as the first tap unlocks audio
 addEventListener('pointerup', () => { if (game.mode === 'title' && !audio.current) audio.music('bgm_menu'); }, { passive: true });
@@ -598,11 +614,15 @@ function onEvent(ev) {
     case 'wokThrow': case 'oil': audio.cue('whoosh_heavy', { gain: 0.6, rate: 0.7 }); break;
     case 'wokHit': audio.cue('parry'); audio.cue('kick_heavy'); break;
     case 'rude': audio.play('sfx_rude'); break;
+    case 'bossTell': bossBarks.bark(ev.boss, 'tell'); if (ev.first) tellHintOnce(ev.boss, ev.hint); break;
+    case 'tellCue': { const cue = ev.cue === 'flex' ? 'flex' : ev.cue; bossBarks.sfx(cue, ev.boss, ev.fake ? 0.6 : 0.9); break; }
+    case 'tellPunish': bossBarks.bark(ev.boss, 'dizzy'); bossBarks.sfx('dizzy_stars', ev.boss, 0.7); audio.cue('parry', { gain: 0.6 }); break;
+    case 'tellMash': audio.cue('block', { gain: 0.6 }); break;
     case 'hurt': audio.cue('hurt'); break;
     case 'gold': save.data.gold += ev.value; if (!ev.auto && game.frame - goldCueAt > 3) { goldCueAt = game.frame; audio.cue(GOLD_CUE.cue, { gain: GOLD_CUE.gain, rate: GOLD_CUE.rate }); } break;
     case 'wave': caption(ev.caption, 4200); break;
     case 'waveClear': audio.play('sfx_wave_clear'); caption(ev.blocked ? 'Break the shoji -- punch or drop-kick it' : 'GO!', 2200); break;
-    case 'bossIntro': voiceHooks.trigger('boss_intro_' + (levelOf(game.floor) || 1)); game.input.releaseAll(); game.input.clear(); resetTouch(); $('caption').hidden = true; renderer.capBottom = 0; audio.music(game.F.bossBgm); markReached('boss', game.floor); layout(); break;
+    case 'bossIntro': voiceHooks.trigger('boss_intro_' + (levelOf(game.floor) || 1)); game.input.releaseAll(); game.input.clear(); resetTouch(); $('caption').hidden = true; renderer.capBottom = 0; audio.music(game.F.bossBgm); markReached('boss', game.floor); layout(); bossBarks.preload(game.F.boss); break;
     case 'start': markReached('floor', game.floor); audio.cue('gong_start', { gain: 0.8 }); audio.music(game.F.bgm, true); if (game.F.bonus) caption(bonusById(game.floor).caption, 2600); break;
     case 'wardrobeDrop': player.unlockWardrobe(ev.id); renderCosmetics(); audio.play('sfx_gong'); break;
     case 'blessingUsed': syncBlessing(); caption(`${ev.medal} BLESSING · ${blessingText(ev.medal)}`, 3200); break;

@@ -72,7 +72,7 @@ test('wave spawns come faster and denser with the level, but blade-volley waves 
 
 test('boss damage to the hero scales with the level; goon hits stay 1', () => {
   const hit = (L) => { const g = newGame({ floor: 1 }); g.warp('boss'); g.diff = difficulty(L); const hp = g.player.hp; g.player.inv = 0; g.bossHurt(2, 1); return hp - g.player.hp; };
-  assert.equal(hit(1), 2);
-  assert.ok(Math.abs(hit(12) - 2 * difficulty(12).bossDmg) < 1e-9 && hit(12) <= 3);
+  assert.ok(Math.abs(hit(1) - 2 * 0.72) < 1e-9); // gentle ease L1-L6 x0.72 (Dec 28)
+  assert.ok(Math.abs(hit(12) - 2 * difficulty(12).bossDmg * 0.9) < 1e-9 && hit(12) <= 3);
   const g = newGame({ floor: 1 }); g.diff = difficulty(12); const hp = g.player.hp; g.hurtPlayer(1, 1); assert.equal(hp - g.player.hp, 1);
 });

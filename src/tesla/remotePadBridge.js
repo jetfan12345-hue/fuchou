@@ -94,7 +94,7 @@ export function isTeslaMode(search = '') {
  */
 export function installSoundPill(getState, unlock, doc = document) {
   const pill = doc.createElement('button');
-  pill.type = 'button'; pill.id = 'tesla-sound'; pill.textContent = 'TAP FOR SOUND 🔊';
+  pill.type = 'button'; pill.id = 'tesla-sound'; pill.textContent = 'TAP FOR SOUND';
   pill.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;'
     + 'border:2px solid #161310;background:#F3EBD8;color:#161310;font:900 14px/1 Georgia,serif;letter-spacing:.06em;cursor:pointer;';
   pill.hidden = true;

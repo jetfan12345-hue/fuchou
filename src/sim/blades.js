@@ -170,6 +170,7 @@ export const BladesMixin = {
   },
 
   hitMaster(mv, kind) {
+    if (this.tellHit(this.master, mv, kind)) return;
     const m = this.master, p = this.player;
     if (m.state === 'taunt') {
       if (kind === 'drop') {

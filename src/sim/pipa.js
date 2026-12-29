@@ -146,6 +146,7 @@ export const PipaMixin = {
   clutchNote(n) { n.deflected = true; n.vx = -n.vx * 1.8; n.baseY = Math.max(60, Math.min(150, n.baseY)); },
 
   hitPipa(m, kind) {
+    if (this.tellHit(this.pipa, m, kind)) return;
     const b = this.pipa, p = this.player;
     if (b.state === 'taunt') {
       if (kind === 'drop') {

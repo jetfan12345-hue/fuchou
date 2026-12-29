@@ -50,7 +50,7 @@ test('wok: ignoring it hurts', () => {
   g.player.x = g.boss.x - 400;
   g.woks.push({ id: 99, x: g.player.x + 200, y: 100, vx: -6.4, spin: 0, deflected: false });
   run(g, 60);
-  assert.equal(g.player.hp, CFG.player.hp - 1);
+  assert.equal(g.player.hp, CFG.player.hp - 1 * g.easeK()); // gentle ease, Dec 28
 });
 
 test('oil wave: jumping over it dodges (+100), standing in it hurts', () => {
@@ -64,7 +64,7 @@ test('oil wave: jumping over it dodges (+100), standing in it hurts', () => {
   g.player.inv = 0;
   g.oils.push({ x: g.player.x + 150, dir: -1, speed: 6.2, w: 90, h: 38, t: 0, hit: false, dodged: false });
   run(g, 40);
-  assert.equal(g.player.hp, CFG.player.hp - 1);
+  assert.equal(g.player.hp, CFG.player.hp - 1 * g.easeK()); // gentle ease, Dec 28
 });
 
 test('drop kick also clears the oil wave', () => {

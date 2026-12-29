@@ -144,6 +144,7 @@ export const TwinsMixin = {
   },
 
   hitTwin(t, m, kind) {
+    if (this.tellHit(t, m, kind)) return;
     const p = this.player, tw = this.twins;
     if (t.state === 'taunt') {
       if (kind === 'drop') {

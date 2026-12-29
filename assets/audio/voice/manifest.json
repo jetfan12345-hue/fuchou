@@ -1,3 +1,769 @@
 {
-  "files": {}
+  "files": {},
+  "version": 1,
+  "placeholder": true,
+  "path_base": "repository root (same base as the game's index.html)",
+  "events": {
+    "tell": "boss_tell",
+    "hit": "boss_hit",
+    "dizzy": "boss_dizzy"
+  },
+  "playback": {
+    "exclusive_voice": true,
+    "interrupt": "hit and dizzy may stop the current bark with a short fade; never overlap voices",
+    "duck_chant": true
+  },
+  "boss_by_level": {
+    "1": "zhu",
+    "2": "twins",
+    "3": "pipa",
+    "4": "master",
+    "5": "fang",
+    "6": "wei",
+    "7": "shen",
+    "8": "bell",
+    "9": "gale",
+    "10": "warden",
+    "11": "scars",
+    "12": "blackink"
+  },
+  "bosses": {
+    "zhu": {
+      "name": "Iron Wok Zhu",
+      "level": 1,
+      "suggested_tell_sfx": "comedy_sneeze.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/zhu_tell_1.ogg",
+          "mp3": "assets/audio/voice/zhu_tell_1.mp3",
+          "duration_ms": 1257.02,
+          "text": "Wǒ zuì zhuàng!",
+          "english": "I'm the buffest!",
+          "hanzi": "我最壮！",
+          "accents": [
+            "flex",
+            "sneeze"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        },
+        {
+          "file": "assets/audio/voice/zhu_tell_2.ogg",
+          "mp3": "assets/audio/voice/zhu_tell_2.mp3",
+          "duration_ms": 852.9,
+          "text": "Kàn wǒ de!",
+          "english": "Watch this!",
+          "hanzi": "看我的！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/zhu_hit_1.ogg",
+          "mp3": "assets/audio/voice/zhu_hit_1.mp3",
+          "duration_ms": 1283.25,
+          "text": "Āiyō, wǒ de pìgu!",
+          "english": "Ow! My butt!",
+          "hanzi": "哎哟，我的屁股！",
+          "accents": [],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        },
+        {
+          "file": "assets/audio/voice/zhu_hit_2.ogg",
+          "mp3": "assets/audio/voice/zhu_hit_2.mp3",
+          "duration_ms": 793.75,
+          "text": "Māma!",
+          "english": "Mama!",
+          "hanzi": "妈妈！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/zhu_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/zhu_dizzy_1.mp3",
+          "duration_ms": 952.54,
+          "text": "Tóu hǎo yūn.",
+          "english": "I'm so dizzy.",
+          "hanzi": "头好晕。",
+          "accents": [
+            "wobble"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "twins": {
+      "name": "The Bamboo Twins",
+      "level": 2,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/twins_tell_1.ogg",
+          "mp3": "assets/audio/voice/twins_tell_1.mp3",
+          "duration_ms": 965.96,
+          "text": "Qǐng hē chá!",
+          "english": "Please have some tea!",
+          "hanzi": "请喝茶！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/twins_hit_1.ogg",
+          "mp3": "assets/audio/voice/twins_hit_1.mp3",
+          "duration_ms": 1045.27,
+          "text": "Tā gàn de!",
+          "english": "He did it!",
+          "hanzi": "他干的！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/twins_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/twins_dizzy_1.mp3",
+          "duration_ms": 1002.71,
+          "text": "Wǒmen shì shéi?",
+          "english": "Who are we?",
+          "hanzi": "我们是谁？",
+          "accents": [
+            "wobble"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "pipa": {
+      "name": "Lady Jade Pipa",
+      "level": 3,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/pipa_tell_1.ogg",
+          "mp3": "assets/audio/voice/pipa_tell_1.mp3",
+          "duration_ms": 914.0,
+          "text": "Zhǎngshēng ne?",
+          "english": "Where's my applause?",
+          "hanzi": "掌声呢？",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/pipa_hit_1.ogg",
+          "mp3": "assets/audio/voice/pipa_hit_1.mp3",
+          "duration_ms": 958.5,
+          "text": "Bié dǎ liǎn!",
+          "english": "Not the face!",
+          "hanzi": "别打脸！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/pipa_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/pipa_dizzy_1.mp3",
+          "duration_ms": 1015.33,
+          "text": "Sànchǎng le?",
+          "english": "Is the show over?",
+          "hanzi": "散场了？",
+          "accents": [
+            "slide_whistle_down"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "master": {
+      "name": "Master Thousand-Blades",
+      "level": 4,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/master_tell_1.ogg",
+          "mp3": "assets/audio/voice/master_tell_1.mp3",
+          "duration_ms": 961.42,
+          "text": "Shǔ qīngchu!",
+          "english": "Count carefully!",
+          "hanzi": "数清楚！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/master_hit_1.ogg",
+          "mp3": "assets/audio/voice/master_hit_1.mp3",
+          "duration_ms": 811.27,
+          "text": "Wǒ de dāo!",
+          "english": "My blades!",
+          "hanzi": "我的刀！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/master_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/master_dizzy_1.mp3",
+          "duration_ms": 1034.5,
+          "text": "Jǐ bǎ dāo?",
+          "english": "How many blades?",
+          "hanzi": "几把刀？",
+          "accents": [
+            "dizzy_stars"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "fang": {
+      "name": "Shadow Lantern Fang",
+      "level": 5,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/fang_tell_1.ogg",
+          "mp3": "assets/audio/voice/fang_tell_1.mp3",
+          "duration_ms": 964.17,
+          "text": "Wǒ yǐnshēn le!",
+          "english": "I'm invisible!",
+          "hanzi": "我隐身了！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/fang_hit_1.ogg",
+          "mp3": "assets/audio/voice/fang_hit_1.mp3",
+          "duration_ms": 1117.98,
+          "text": "Shéi kāi de dēng?",
+          "english": "Who turned on the light?",
+          "hanzi": "谁开的灯？",
+          "accents": [
+            "slide_whistle_up"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/fang_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/fang_dizzy_1.mp3",
+          "duration_ms": 953.88,
+          "text": "Wǒ zài nǎ?",
+          "english": "Where am I?",
+          "hanzi": "我在哪？",
+          "accents": [
+            "wobble"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "wei": {
+      "name": "Crane-Leg Wei",
+      "level": 6,
+      "suggested_tell_sfx": "comedy_hiccup.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/wei_tell_1.ogg",
+          "mp3": "assets/audio/voice/wei_tell_1.mp3",
+          "duration_ms": 1122.56,
+          "text": "Wǒ [hiccup] hěn wěn!",
+          "english": "I'm *hic* perfectly steady!",
+          "hanzi": "我［嗝］很稳！",
+          "accents": [
+            "slide_whistle_up"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/wei_hit_1.ogg",
+          "mp3": "assets/audio/voice/wei_hit_1.mp3",
+          "duration_ms": 947.71,
+          "text": "Chōujīn le!",
+          "english": "Leg cramp!",
+          "hanzi": "抽筋了！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/wei_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/wei_dizzy_1.mp3",
+          "duration_ms": 1051.81,
+          "text": "Nǎ tiáo tuǐ?",
+          "english": "Which leg?",
+          "hanzi": "哪条腿？",
+          "accents": [
+            "wobble"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "shen": {
+      "name": "Brushmaster Mo",
+      "level": 7,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/shen_tell_1.ogg",
+          "mp3": "assets/audio/voice/shen_tell_1.mp3",
+          "duration_ms": 963.44,
+          "text": "Zhè shì yìshù!",
+          "english": "This is art!",
+          "hanzi": "这是艺术！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/shen_hit_1.ogg",
+          "mp3": "assets/audio/voice/shen_hit_1.mp3",
+          "duration_ms": 913.46,
+          "text": "Huà wāi le!",
+          "english": "My painting went crooked!",
+          "hanzi": "画歪了！",
+          "accents": [
+            "slide_whistle_down"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/shen_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/shen_dizzy_1.mp3",
+          "duration_ms": 1105.31,
+          "text": "Chōuxiàng huà?",
+          "english": "Is this abstract art?",
+          "hanzi": "抽象画？",
+          "accents": [
+            "dizzy_stars"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "bell": {
+      "name": "Iron Bell General",
+      "level": 8,
+      "suggested_tell_sfx": "comedy_flex.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/bell_tell_1.ogg",
+          "mp3": "assets/audio/voice/bell_tell_1.mp3",
+          "duration_ms": 895.83,
+          "text": "Qiāo zhōng la!",
+          "english": "Ring the bell!",
+          "hanzi": "敲钟啦！",
+          "accents": [
+            "flex"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/bell_hit_1.ogg",
+          "mp3": "assets/audio/voice/bell_hit_1.mp3",
+          "duration_ms": 961.33,
+          "text": "Bié qiāo wǒ!",
+          "english": "Stop banging on me!",
+          "hanzi": "别敲我！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/bell_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/bell_dizzy_1.mp3",
+          "duration_ms": 1153.67,
+          "text": "Shéi de nàozhōng?",
+          "english": "Whose alarm clock?",
+          "hanzi": "谁的闹钟？",
+          "accents": [
+            "dizzy_stars"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "gale": {
+      "name": "Gale-Fist Twins",
+      "level": 9,
+      "suggested_tell_sfx": "comedy_slide_whistle_up.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/gale_tell_1.ogg",
+          "mp3": "assets/audio/voice/gale_tell_1.mp3",
+          "duration_ms": 1004.9,
+          "text": "Cāi wǒ zài nǎ?",
+          "english": "Guess where I am?",
+          "hanzi": "猜我在哪？",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/gale_hit_1.ogg",
+          "mp3": "assets/audio/voice/gale_hit_1.mp3",
+          "duration_ms": 940.27,
+          "text": "Tā de cuò!",
+          "english": "His fault!",
+          "hanzi": "他的错！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/gale_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/gale_dizzy_1.mp3",
+          "duration_ms": 1133.56,
+          "text": "Fēngxiàng cuò le!",
+          "english": "The wind's going the wrong way!",
+          "hanzi": "风向错了！",
+          "accents": [
+            "wobble"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "warden": {
+      "name": "Warden Red-Seal",
+      "level": 10,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/warden_tell_1.ogg",
+          "mp3": "assets/audio/voice/warden_tell_1.mp3",
+          "duration_ms": 975.62,
+          "text": "Qǐng páiduì!",
+          "english": "Please get in line!",
+          "hanzi": "请排队！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/warden_hit_1.ogg",
+          "mp3": "assets/audio/voice/warden_hit_1.mp3",
+          "duration_ms": 1007.98,
+          "text": "Wǒ de yàoshi!",
+          "english": "My keys!",
+          "hanzi": "我的钥匙！",
+          "accents": [
+            "slide_whistle_up"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/warden_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/warden_dizzy_1.mp3",
+          "duration_ms": 973.98,
+          "text": "Xiàbān le.",
+          "english": "Time to clock out.",
+          "hanzi": "下班了。",
+          "accents": [
+            "slide_whistle_down"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "scars": {
+      "name": "General Thousand-Scars",
+      "level": 11,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/scars_tell_1.ogg",
+          "mp3": "assets/audio/voice/scars_tell_1.mp3",
+          "duration_ms": 899.69,
+          "text": "Bié zhǎyǎn!",
+          "english": "Don't blink!",
+          "hanzi": "别眨眼！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/scars_hit_1.ogg",
+          "mp3": "assets/audio/voice/scars_hit_1.mp3",
+          "duration_ms": 956.4,
+          "text": "Zhǐ shì yǎng!",
+          "english": "That only tickles!",
+          "hanzi": "只是痒！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/scars_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/scars_dizzy_1.mp3",
+          "duration_ms": 1110.15,
+          "text": "Wǒ zài xiūxi.",
+          "english": "I'm just resting.",
+          "hanzi": "我在休息。",
+          "accents": [
+            "wobble"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    },
+    "blackink": {
+      "name": "Lord Black Ink",
+      "level": 12,
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "tell": [
+        {
+          "file": "assets/audio/voice/blackink_tell_1.ogg",
+          "mp3": "assets/audio/voice/blackink_tell_1.mp3",
+          "duration_ms": 994.38,
+          "text": "Hēi'àn jiànglín!",
+          "english": "Darkness descends!",
+          "hanzi": "黑暗降临！",
+          "accents": [
+            "wink_glint"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "hit": [
+        {
+          "file": "assets/audio/voice/blackink_hit_1.ogg",
+          "mp3": "assets/audio/voice/blackink_hit_1.mp3",
+          "duration_ms": 1097.21,
+          "text": "Wǒ de pīfēng!",
+          "english": "My cape!",
+          "hanzi": "我的披风！",
+          "accents": [
+            "boing"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ],
+      "dizzy": [
+        {
+          "file": "assets/audio/voice/blackink_dizzy_1.ogg",
+          "mp3": "assets/audio/voice/blackink_dizzy_1.mp3",
+          "duration_ms": 1008.5,
+          "text": "Jiéjú búduì.",
+          "english": "This ending is wrong.",
+          "hanzi": "结局不对。",
+          "accents": [
+            "slide_whistle_down"
+          ],
+          "placeholder": true,
+          "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
+          "license": "Voice dataset CC0; Piper runtime GPL-3.0-or-later (tool not distributed)"
+        }
+      ]
+    }
+  },
+  "shared_sfx": {
+    "boing": {
+      "file": "assets/audio/sfx/comedy_boing.ogg",
+      "mp3": "assets/audio/sfx/comedy_boing.mp3",
+      "duration_ms": 650.0,
+      "description": "Cartoon spring boing",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "slide_whistle_up": {
+      "file": "assets/audio/sfx/comedy_slide_whistle_up.ogg",
+      "mp3": "assets/audio/sfx/comedy_slide_whistle_up.mp3",
+      "duration_ms": 600.0,
+      "description": "Rising slide whistle",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "slide_whistle_down": {
+      "file": "assets/audio/sfx/comedy_slide_whistle_down.ogg",
+      "mp3": "assets/audio/sfx/comedy_slide_whistle_down.mp3",
+      "duration_ms": 650.0,
+      "description": "Falling slide whistle",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "wobble": {
+      "file": "assets/audio/sfx/comedy_wobble.ogg",
+      "mp3": "assets/audio/sfx/comedy_wobble.mp3",
+      "duration_ms": 800.0,
+      "description": "Dizzy warble",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "dizzy_stars": {
+      "file": "assets/audio/sfx/comedy_dizzy_stars.ogg",
+      "mp3": "assets/audio/sfx/comedy_dizzy_stars.mp3",
+      "duration_ms": 1050.0,
+      "description": "Twinkling dizzy-stars chime",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "wink_glint": {
+      "file": "assets/audio/sfx/comedy_wink_glint.ogg",
+      "mp3": "assets/audio/sfx/comedy_wink_glint.mp3",
+      "duration_ms": 480.0,
+      "description": "Wink glint ding",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "hiccup": {
+      "file": "assets/audio/sfx/comedy_hiccup.ogg",
+      "mp3": "assets/audio/sfx/comedy_hiccup.mp3",
+      "duration_ms": 220.0,
+      "description": "Cartoon hiccup",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "sneeze": {
+      "file": "assets/audio/sfx/comedy_sneeze.ogg",
+      "mp3": "assets/audio/sfx/comedy_sneeze.mp3",
+      "duration_ms": 650.0,
+      "description": "Cartoon sneeze",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    },
+    "flex": {
+      "file": "assets/audio/sfx/comedy_flex.ogg",
+      "mp3": "assets/audio/sfx/comedy_flex.mp3",
+      "duration_ms": 420.0,
+      "description": "Rubber flex creak",
+      "engine": "Original NumPy synthesis",
+      "license": "Original; generated for this project"
+    }
+  }
 }

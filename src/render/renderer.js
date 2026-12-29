@@ -192,6 +192,8 @@ export class Renderer {
       case 'noteHit': this.burst(ev.x, ev.y, 18, 'drop'); this.callout('ENCORE! +300', ev.x, 260, true); break;
       case 'chord': this.fx.chords.push({ x: ev.x, r: ev.r, t: 0, max: 16 }); break;
       case 'chordBreak': this.burst(ev.x, 300, 26, 'scrap'); this.callout('LANTERNS SHATTER!', ev.x, 330, true, 'seal'); break;
+      case 'tellPunish': this.burst(ev.x, 150, 22, 'drop'); this.callout('DIZZY! +150', ev.x, 300, true, 'seal'); break;
+      case 'tellMash': this.callout('TOO SOON!', ev.x, 300, false); break;
       case 'tooEarly': this.callout('TOO EARLY · WAIT FOR THE FLASH', ev.x, 330, false); break;
       case 'phase2': this.burst(ev.x, 260, 30, 'scrap'); this.callout('THE CURTAIN FALLS!', ev.x, 360, true, 'seal'); break;
       case 'bladeDodge': this.callout(ev.how === 'duck' ? 'DUCK! +100' : 'JUMP! +100', ev.x, ev.y + 60, false); break;
@@ -352,6 +354,7 @@ export class Renderer {
     if (g.pipa) this.drawPipa(g.pipa, now);
     if (g.master) this.drawMaster(g.master, now);
     if (g.duel) this.drawDuel(g.duel, now);
+    this.drawTellFx(g, camX, gy, now);
     for (const o of g.gourds) drawGourd(x, o, camX, gy, now);
     const p = g.player;
     if (!(p.inv > 0 && Math.floor(p.inv / 4) % 2 === 1 && g.mode === 'play')) {
@@ -604,6 +607,60 @@ export class Renderer {
         x.beginPath(); x.ellipse(sx, gy - 90, r, r * 0.7, 0, Math.PI, Math.PI * 2); x.stroke();
       }
     }
+  }
+
+  // Signature-tell overlay: ink-glow wind-up ring, the cue mark (wink glint / sneeze puff / hiccup bubble / flex lines),
+  // a vermilion "NOW" ring while the punish window is open, cartoon stars on the dizzy payoff.
+  drawTellFx(g, camX, gy, now) {
+    const s = g.sig; if (!s || !s.active) return;
+    const a = s.actor, x = this.x, sx = a.x - camX, top = gy - a.y - (a.kind === 'boss' ? 250 : 215);
+    const st = a.state;
+    if (st === 'sigTell' || st === 'sigOpen') {
+      const k = Math.min(1, s.t / 12);
+      x.save();
+      x.strokeStyle = rgba(st === 'sigOpen' ? INK.verm : INK.heavy, st === 'sigOpen' ? 0.85 : 0.25 + 0.35 * k);
+      x.lineWidth = st === 'sigOpen' ? 6 : 3;
+      x.beginPath(); x.ellipse(sx, gy - a.y + 4, 70 + 10 * k, 16 + 3 * k, 0, 0, Math.PI * 2); x.stroke();
+      if (st === 'sigOpen') { // window meter: shrinks as the window closes
+        const left = Math.max(0, 1 - (s.t - s.openAt) / s.win);
+        x.fillStyle = rgba(INK.verm, 0.9); x.fillRect(sx - 40, top - 26, 80 * left, 6);
+        x.strokeStyle = rgba(INK.charred, 0.6); x.lineWidth = 1.5; x.strokeRect(sx - 40, top - 26, 80, 6);
+      }
+      // cue marks: last cue within 22 frames
+      const c = s.lastCue;
+      if (c && s.t - c.at < 22) {
+        const q = (s.t - c.at) / 22, hx = sx + a.facing * 26, hy = top + 34;
+        x.globalAlpha = 1 - q * 0.8;
+        if (c.cue === 'wink') { // glint star by the eye
+          x.strokeStyle = INK.charred; x.lineWidth = 3;
+          const r = 8 + 10 * q;
+          x.beginPath(); x.moveTo(hx - r, hy); x.lineTo(hx + r, hy); x.moveTo(hx, hy - r); x.lineTo(hx, hy + r); x.stroke();
+          x.fillStyle = INK.paper; x.beginPath(); x.arc(hx, hy, 3, 0, 7); x.fill();
+        } else if (c.cue === 'sneeze') { // puff cloud
+          x.fillStyle = rgba(INK.pale, 0.9);
+          for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(hx + a.facing * (14 + i * 14 + q * 20), hy + 10 + i * 4, 9 - i * 2, 0, 7); x.fill(); }
+        } else if (c.cue === 'hiccup') { // bubble
+          x.strokeStyle = INK.charred; x.lineWidth = 2.5; x.beginPath(); x.arc(hx + a.facing * 10, hy - 6 - q * 26, 7 + q * 5, 0, 7); x.stroke();
+        } else if (c.cue === 'flex') { // ringing lines
+          x.strokeStyle = INK.charred; x.lineWidth = 3;
+          for (const d of [-1, 1]) { x.beginPath(); x.arc(sx, top + 60, 50 + q * 20, d > 0 ? -0.6 : Math.PI - 0.6, d > 0 ? 0.6 : Math.PI + 0.6); x.stroke(); }
+        }
+        if (c.fake) { x.globalAlpha = 1 - q; x.fillStyle = INK.heavy; x.font = 'bold 22px serif'; x.fillText('?', sx - 6, top - 34); }
+        x.globalAlpha = 1;
+      }
+      x.restore();
+    }
+    if (st === 'sigDizzy') {
+      this.dizzy(sx, top - 10, now);
+      x.save(); x.fillStyle = INK.gold;
+      for (let i = 0; i < 4; i++) { const an = now * 0.08 + i * Math.PI / 2; this.star(sx + Math.cos(an) * 34, top - 10 + Math.sin(an) * 9, 7); }
+      x.restore();
+    }
+  }
+  star(cx, cy, r) {
+    const x = this.x; x.beginPath();
+    for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr); }
+    x.closePath(); x.fill();
   }
 
   dizzy(sx, sy, now) {

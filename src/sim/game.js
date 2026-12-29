@@ -11,6 +11,7 @@ import { BladesMixin } from './blades.js';
 import { GoldMixin } from './gold.js';
 import { PhaseMixin, FEINT, GUARD_BREAK, COUNTER_STANCE, COUNTER_BOSSES } from './phases.js';
 import { DuelMixin, DUELISTS } from './duel.js';
+import { TellMixin } from './tells.js';
 
 const G = CFG.gravity;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -139,6 +140,7 @@ export class Game {
       started: false, cleared: false, t: 0 }));
     this.lock = null; this.boss = null; this.bonus = null;
     this.mode = 'play'; this.deadT = 0; this.koT = 0; this.clearT = 0; this.rude = false;
+    this.sig = null; this.sigWait = null;
     this.mult = 1; this.combo = 0; this.wokDeflects = 0; this.oilDodges = 0;
     this.input.clear();
     if (F.bonus) this.initBonus();
@@ -237,6 +239,7 @@ export class Game {
     this.updateNotes();
     this.updateMaster();
     this.updateDuel();
+    this.updateTells();
     this.updateBlades();
     this.updateWoks();
     this.updateOils();
@@ -757,7 +760,7 @@ export class Game {
         case 'strike':
           if (e.t <= this.GN.strikeActive && !e.struck) {
             const dx = (p.x - e.x) * e.facing;
-            if (dx > -10 && dx < this.GN.strikeReach && p.y < 70) { e.struck = true; this.hurtPlayer(1, e.facing); }
+            if (dx > -10 && dx < this.GN.strikeReach && p.y < 70) { e.struck = true; this.hurtPlayer(this.easeK(), e.facing); }
           }
           if (e.t >= 10) this.setG(e, 'recover');
           break;
@@ -988,7 +991,9 @@ export class Game {
   updateCamera() { this.camX += (this.cameraTarget() - this.camX) * 0.12; }
 
   // ---------------------------------------------------------------- player damage
-  bossHurt(dmg, dir, light = false) { return this.hurtPlayer(dmg * (this.diff?.bossDmg ?? 1), dir, light); }
+  // Gentle ease (Dec 28): enemy hits land a little lighter, more so on L1-L6; the ramp still climbs.
+  easeK() { return (this.diff?.level ?? 1) <= 6 ? 0.72 : 0.9; }
+  bossHurt(dmg, dir, light = false) { return this.hurtPlayer(dmg * (this.diff?.bossDmg ?? 1) * this.easeK(), dir, light); }
   hurtPlayer(dmg, dir, light = false) {
     const p = this.player;
     if (p.inv > 0 || p.state === 'drop' || p.state === 'clutch' || p.state === 'dead') return false;
@@ -999,8 +1004,8 @@ export class Game {
       if (this.guardUsed !== w) { this.guardUsed = w; dmg = Math.max(Math.min(1, dmg), dmg - this.fx.guard); }
     }
     p.hp -= dmg; this.runStats.damageTaken += dmg; if (this.inBoss()) this.runStats.bossDamageTaken += dmg;
-    if (light) { p.inv = 22; p.vx = dir * 2.5; } // needle jab: a sting, not a knockdown
-    else { p.inv = 60; this.setP('hurt'); p.vx = dir * 5; }
+    if (light) { p.inv = 28; p.vx = dir * 2.5; } // needle jab: a sting, not a knockdown
+    else { p.inv = 70; this.setP('hurt'); p.vx = dir * 5; } // i-frames 60 -> 70: a little more room to recover
     this.mult = 1; this.combo = 0; this.clutchChain = 0;
     this.setHitstop(3); this.addTrauma(0.45);
     this.emit('hurt', { x: p.x, y: p.y + 100, dir });
@@ -1102,6 +1107,7 @@ export class Game {
       }
       this.setB('idle'); this.emit('tauntEnd', { rude: false });
     }
+    if (this.tellHit(b, m, kind)) return;
     const dmg = m.dmg * (b.state === 'stagger' ? 1.5 : 1);
     this.combo++; if (this.combo % 6 === 0) this.mult = Math.min(9, this.mult + 1);
     this.addScore(m.score);
@@ -1299,4 +1305,4 @@ export class Game {
   }
 }
 
-Object.assign(Game.prototype, TwinsMixin, PipaMixin, BonusMixin, BladesMixin, GoldMixin, PhaseMixin, DuelMixin);
+Object.assign(Game.prototype, TwinsMixin, PipaMixin, BonusMixin, BladesMixin, GoldMixin, PhaseMixin, DuelMixin, TellMixin);

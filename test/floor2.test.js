@@ -151,7 +151,7 @@ test('Needle Twins: flurry jabs are weak stings (1 hp, short i-frames, no knockd
   const t = g.twins[0]; g.twinTicket.holder = t; g.setT(t, 'flurry'); t.jabs = 0;
   g.player.x = t.x - 50; t.facing = -1; g.twins[1].x = t.x + 300;
   run(g, 3);
-  assert.equal(g.player.hp, CFG.player.hp - 1 * g.diff.bossDmg); // boss damage scales gently with the level
+  assert.equal(g.player.hp, CFG.player.hp - 1 * g.diff.bossDmg * g.easeK()); // boss damage scales gently with the level
   assert.notEqual(g.player.state, 'hurt');
 });
 

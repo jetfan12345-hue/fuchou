@@ -992,7 +992,7 @@ export class Game {
 
   // ---------------------------------------------------------------- player damage
   // Gentle ease (Dec 28): enemy hits land a little lighter, more so on L1-L6; the ramp still climbs.
-  easeK() { return (this.diff?.level ?? 1) <= 6 ? 0.72 : 0.9; }
+  easeK() { return (this.diff?.level ?? 1) <= 6 ? 0.72 : 0.82; }
   bossHurt(dmg, dir, light = false) { return this.hurtPlayer(dmg * (this.diff?.bossDmg ?? 1) * this.easeK(), dir, light); }
   hurtPlayer(dmg, dir, light = false) {
     const p = this.player;

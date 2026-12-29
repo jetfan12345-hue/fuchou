@@ -99,13 +99,13 @@ export const CFG5 = {
       volleys: [V(30, 'high'), V(130, 'low'), V(230, 'high', -1)] },
     { name: 'gauntlet', trigger: 1320, lock: [1260, 2160],
       caption: 'THE GAUNTLET! Duck the red, jump the sparks, CLUTCH the WHITE blade.',
-      spawns: [{ from: 'right', delay: 640 }, { from: 'leap', dx: -240, delay: 700 }],
-      volleys: [V(30, 'high'), V(95, 'low'), V(160, 'high'), V(225, 'low'), V(290, 'high', 1, true),
-                V(360, 'low', -1), V(410, 'high', -1), V(460, 'low'), V(510, 'high'), V(570, 'high', 1, true)] },
+      spawns: [{ from: 'right', delay: 520 }, { from: 'leap', dx: -240, delay: 580 }],
+      volleys: [V(30, 'high'), V(110, 'low'), V(190, 'high', 1, true),
+                V(290, 'low', -1), V(370, 'high', -1), V(450, 'high', 1, true)] },
     { name: 'eaves', trigger: 2300, lock: [2240, 2860],
       caption: 'Under the pagoda eaves. Read every blade.',
-      spawns: [{ from: 'right', delay: 10 }, { from: 'leap', dx: -220, delay: 60 }, { from: 'right', delay: 160 }],
-      volleys: [V(110, 'low', -1), V(230, 'high'), V(330, 'low')] },
+      spawns: [{ from: 'right', delay: 10 }, { from: 'leap', dx: -220, delay: 90 }],
+      volleys: [V(130, 'low', -1), V(260, 'high')] },
   ],
 };
 

@@ -210,7 +210,7 @@ export const DuelMixin = {
   // Armor (Iron Bell General): plain hits land at a fraction until a CLUTCH / deflect / drop kick staggers him.
   damageDuel(n, kind) {
     const d = this.duel; if (!this.duelHittable(d)) return;
-    if (d.def.armor && d.state !== 'stagger' && !['clutch', 'blade', 'drop'].includes(kind)) n *= d.def.armor;
+    if (d.def.armor && d.state !== 'stagger' && d.state !== 'sigDizzy' && !['clutch', 'blade', 'drop', 'tell'].includes(kind)) n *= d.def.armor;
     d.hp -= n;
     if (d.hp <= 0) { d.hp = 0; this.duelKO(); return; }
     for (const ph of this.phaseCheck(d.key, d, d.hp / d.maxHp, d.x)) {

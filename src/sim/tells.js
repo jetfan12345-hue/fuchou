@@ -34,17 +34,17 @@ export const BOSS_TELLS = {
               comedy: 'Pulls his hood down claiming to be invisible, winks from under it, then strikes.', hint: 'He hides and winks under the hood. Strike half a beat after the wink.' },
   wei:      { level: 6,  attack: 'Crane-Leg Lunge',   pose: 'crane', cue: 'hiccup', window: 23, dmg: 1, reach: 200, fake: null,
               comedy: 'Balances on one leg boasting he is steady, hiccups, wobbles, then lunges.', hint: 'He boasts, then hiccups. Strike right after the hiccup.' },
-  shen:     { level: 7,  attack: 'Crooked Brush Slash', pose: 'hair', cue: 'wink',  window: 22, dmg: 2, reach: 180, fake: null,
+  shen:     { level: 7,  attack: 'Crooked Brush Slash', pose: 'hair', cue: 'wink',  window: 22, dmg: 1.5, reach: 180, fake: null,
               comedy: 'Pauses to fix his hair like a vain artist, winks at his own brushwork, then slashes.', hint: 'He fixes his hair, then winks. Strike half a beat after the wink.' },
-  bell:     { level: 8,  attack: 'Bell-Shoulder Charge', pose: 'flex', cue: 'flex', window: 21, dmg: 2, reach: 200, fake: null,
+  bell:     { level: 8,  attack: 'Bell-Shoulder Charge', pose: 'flex', cue: 'flex', window: 21, dmg: 1.5, reach: 200, fake: null,
               comedy: 'Flexes until his shoulder bell rings, grins, then charges.', hint: 'He flexes and his bell rings. Strike right after the ring.' },
-  gale:     { level: 9,  attack: 'Storm-Fist Cross',  pose: 'wink',  cue: 'wink',   window: 20, dmg: 2, reach: 190, fake: 'wink',
+  gale:     { level: 9,  attack: 'Storm-Fist Cross',  pose: 'wink',  cue: 'wink',   window: 20, dmg: 1.5, reach: 190, fake: 'wink',
               comedy: 'Winks once as a feint, slips behind the wind, then winks for real.', hint: 'He feints a wink. Wait for the second wink.' },
-  warden:   { level: 10, attack: 'Vault Seal Stamp',  pose: 'stamp', cue: 'wink',   window: 19, dmg: 3, reach: 190, fake: 'wink',
+  warden:   { level: 10, attack: 'Vault Seal Stamp',  pose: 'stamp', cue: 'wink',   window: 19, dmg: 1.5, reach: 190, fake: 'wink',
               comedy: 'Holds up the seal and asks you to queue, winks as a feint, then winks and stamps.', hint: 'He feints a wink. Wait for the second wink.' },
-  scars:    { level: 11, attack: 'Scar-Cross Slash',  pose: 'blink', cue: 'wink',   window: 18, dmg: 2, reach: 200, fake: 'wink',
+  scars:    { level: 11, attack: 'Scar-Cross Slash',  pose: 'blink', cue: 'wink',   window: 18, dmg: 1.5, reach: 200, fake: 'wink',
               comedy: 'Dares you not to blink, throws a feint wink, then the real wink and slash.', hint: 'He feints a wink. Wait for the second wink.' },
-  blackink: { level: 12, attack: 'Ink Tide Sweep',    pose: 'cape',  cue: 'hiccup', window: 16, dmg: 3, reach: 220, fake: 'hiccup',
+  blackink: { level: 12, attack: 'Ink Tide Sweep',    pose: 'cape',  cue: 'hiccup', window: 16, dmg: 1.5, reach: 220, fake: 'hiccup',
               comedy: 'Sweeps his cape as darkness falls, hiccups once as a fake, hiccups again for real.', hint: 'He hiccups twice. Strike after the second hiccup.' },
 };
 
@@ -176,7 +176,7 @@ export const TellMixin = {
     if (e.state === 'sigStrike') return false; // trading blows with the strike: normal damage
     if (e.state === 'sigOpen' && e === a || (e.state === 'sigOpen' && this.twins)) {
       // PUNISH: dizzy payoff
-      const dmg = m.dmg * 2 + 3;
+      const dmg = m.dmg * 2 + (s.def.level >= 7 ? 6 : 3);
       this.combo++; if (this.combo % 6 === 0) this.mult = Math.min(9, this.mult + 1);
       this.addScore(m.score + 150);
       s.closeFrame = this.frame;

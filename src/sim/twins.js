@@ -175,6 +175,7 @@ export const TwinsMixin = {
 
   damageTwin(t, d, kind) {
     if (!this.twinAlive(t)) return;
+    if ((t.sigArmor || 0) > 0 && kind !== 'tell') return;
     t.hp -= d;
     const tw = this.twins, left = tw.reduce((a, o) => a + Math.max(0, o.hp), 0), max = tw.reduce((a, o) => a + o.maxHp, 0);
     this.phaseCheck('twins', this.twinPh, left / max, t.x);

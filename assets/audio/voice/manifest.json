@@ -1,6 +1,6 @@
 {
   "files": {},
-  "version": 1,
+  "version": 2,
   "placeholder": true,
   "path_base": "repository root (same base as the game's index.html)",
   "events": {
@@ -51,12 +51,13 @@
         {
           "file": "assets/audio/voice/zhu_tell_2.ogg",
           "mp3": "assets/audio/voice/zhu_tell_2.mp3",
-          "duration_ms": 852.9,
+          "duration_ms": 1142.69,
           "text": "Kàn wǒ de!",
           "english": "Watch this!",
           "hanzi": "看我的！",
           "accents": [
-            "wink_glint"
+            "flex",
+            "sneeze"
           ],
           "placeholder": true,
           "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
@@ -328,12 +329,12 @@
         {
           "file": "assets/audio/voice/wei_tell_1.ogg",
           "mp3": "assets/audio/voice/wei_tell_1.mp3",
-          "duration_ms": 1122.56,
+          "duration_ms": 793.77,
           "text": "Wǒ [hiccup] hěn wěn!",
           "english": "I'm *hic* perfectly steady!",
           "hanzi": "我［嗝］很稳！",
           "accents": [
-            "slide_whistle_up"
+            "hiccup"
           ],
           "placeholder": true,
           "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",
@@ -482,16 +483,17 @@
     "gale": {
       "name": "Gale-Fist Twins",
       "level": 9,
-      "suggested_tell_sfx": "comedy_slide_whistle_up.ogg",
+      "suggested_tell_sfx": "comedy_wink_glint.ogg",
       "tell": [
         {
           "file": "assets/audio/voice/gale_tell_1.ogg",
           "mp3": "assets/audio/voice/gale_tell_1.mp3",
-          "duration_ms": 1004.9,
-          "text": "Cāi wǒ zài nǎ?",
-          "english": "Guess where I am?",
-          "hanzi": "猜我在哪？",
+          "duration_ms": 1404.54,
+          "text": "Zhège… bù, zhège!",
+          "english": "This one… no, this one!",
+          "hanzi": "这个……不，这个！",
           "accents": [
+            "wink_glint",
             "wink_glint"
           ],
           "placeholder": true,
@@ -533,7 +535,7 @@
       ]
     },
     "warden": {
-      "name": "Warden Red-Seal",
+      "name": "Warden Bronze-Lock",
       "level": 10,
       "suggested_tell_sfx": "comedy_wink_glint.ogg",
       "tell": [
@@ -641,17 +643,18 @@
     "blackink": {
       "name": "Lord Black Ink",
       "level": 12,
-      "suggested_tell_sfx": "comedy_wink_glint.ogg",
+      "suggested_tell_sfx": "comedy_hiccup.ogg",
       "tell": [
         {
           "file": "assets/audio/voice/blackink_tell_1.ogg",
           "mp3": "assets/audio/voice/blackink_tell_1.mp3",
-          "duration_ms": 994.38,
-          "text": "Hēi'àn jiànglín!",
-          "english": "Darkness descends!",
-          "hanzi": "黑暗降临！",
+          "duration_ms": 1179.71,
+          "text": "Wǒ hěn [hiccup] wēifēng! [hiccup]",
+          "english": "I'm so *hic* impressive! *hic*",
+          "hanzi": "我很［嗝］威风！［嗝］",
           "accents": [
-            "wink_glint"
+            "hiccup",
+            "hiccup"
           ],
           "placeholder": true,
           "engine": "Piper 1.8.0 / zh_CN-chaowen-medium",

@@ -4,6 +4,9 @@
 // Lazy: the manifest is read at boot (tiny); a boss's clips load only when his intro banner starts.
 const BARK_EVENTS = ['tell', 'hit', 'dizzy'];
 
+// Visual cue names differ from audio keys only for the wink; the renderer keeps using 'wink'.
+export const tellCueSfx = cue => cue === 'wink' ? 'wink_glint' : cue;
+
 export class BossBarks {
   constructor(audio, hooks) {
     this.audio = audio;

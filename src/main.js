@@ -13,7 +13,7 @@ import { StickPointer } from './sim/stick.js';
 import { PadFingers } from './sim/swipe.js';
 import { installRemotePad, isTeslaMode, installSoundPill } from './tesla/remotePadBridge.js';
 import { VoiceHooks } from './audio/voiceHooks.js';
-import { BossBarks } from './audio/bossBarks.js';
+import { BossBarks, tellCueSfx } from './audio/bossBarks.js';
 import { BOSS_TELLS } from './sim/tells.js';
 import { shareSealCard, sealGrade, fmtTime } from './sealCard.js';
 import { isBannerActive, skipBanner, hitBanner } from './render/judgeFx.js';
@@ -615,7 +615,7 @@ function onEvent(ev) {
     case 'wokHit': audio.cue('parry'); audio.cue('kick_heavy'); break;
     case 'rude': audio.play('sfx_rude'); break;
     case 'bossTell': bossBarks.bark(ev.boss, 'tell'); if (ev.first) tellHintOnce(ev.boss, ev.hint); break;
-    case 'tellCue': { const cue = ev.cue === 'flex' ? 'flex' : ev.cue; bossBarks.sfx(cue, ev.boss, ev.fake ? 0.6 : 0.9); break; }
+    case 'tellCue': bossBarks.sfx(tellCueSfx(ev.cue), ev.boss, ev.fake ? 0.6 : 0.9); break;
     case 'tellPunish': bossBarks.bark(ev.boss, 'dizzy'); bossBarks.sfx('dizzy_stars', ev.boss, 0.7); audio.cue('parry', { gain: 0.6 }); break;
     case 'tellMash': audio.cue('block', { gain: 0.6 }); break;
     case 'hurt': audio.cue('hurt'); break;

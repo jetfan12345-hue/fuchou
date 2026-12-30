@@ -55,6 +55,7 @@ export const GoldMixin = {
   // Shared boss KO tail: KO mode, the big freeze, time bonus, the chop stamp and the ingot burst.
   bossDown(x, boss) {
     this.mode = 'ko'; this.koT = 0;
+    if (this.sig) this.sig.active = false; // stale tell flag after a direct KO; the fight is over
     this.setHitstop(24); this.addTrauma(1);
     this.score += 2000 + Math.max(0, 3000 - Math.floor(this.playFrames / 60) * 10);
     this.stamp('chop', x, 60);

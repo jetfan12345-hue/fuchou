@@ -159,6 +159,28 @@ export const TellMixin = {
     this.sigWait = cooldown ? TELL.cooldown : 90;
   },
 
+  // Shared cleanup when a tell's owner dies, is removed, or is KO'd.
+  // A surviving twin still in the tell pose is sent back to circling.
+  // If the dead actor is only a partner, the owner keeps the tell.
+  clearTell(actor) {
+    const s = this.sig;
+    if (!s || !actor) return;
+    const ownerGone = s.actor === actor && (actor.hp <= 0 || actor.state === 'ko' || actor.state === 'dead' || (this.twins && !this.twinAlive(actor)));
+    const fightOver = this.mode === 'ko' || (this.twins && this.twins.every(t => !this.twinAlive(t)));
+    if (!ownerGone && !fightOver) return;
+    if (this.twins) {
+      for (const o of this.twins) {
+        if (o === actor || !this.twinAlive(o)) { o.sigPose = null; continue; }
+        if (isSigState(o.state)) this.trans(o, 'circle');
+        o.sigPose = null;
+      }
+    } else if (s.actor) {
+      s.actor.sigPose = null;
+    }
+    s.active = false;
+    if (this.mode === 'play') this.sigWait = 90;
+  },
+
   // Called first by every boss hit handler. Returns true when the hit was consumed by the tell.
   tellHit(e, m, kind) {
     const s = this.sig;
@@ -212,6 +234,6 @@ export const TellMixin = {
     else if (this.pipa) this.damagePipa(d, 'tell');
     else if (this.master) this.damageMaster(d, 'tell');
     else if (this.duel) this.damageDuel(d, 'tell');
-    if (a.hp <= 0 || a.state === 'ko' || a.state === 'dead') { s.active = false; }
+    if (a.hp <= 0 || a.state === 'ko' || a.state === 'dead') this.clearTell(a);
   },
 };

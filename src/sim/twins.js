@@ -181,6 +181,7 @@ export const TwinsMixin = {
     if (t.hp > 0) return;
     t.hp = 0; this.releaseTwin(t);
     this.setT(t, 'dead'); t.vx = (Math.sign(t.x - this.player.x) || 1) * 5; t.vy = 5;
+    this.clearTell(t);
     this.emit('twinDown', { id: t.id, x: t.x });
     if (this.twins.every(o => !this.twinAlive(o))) this.twinsKO(t);
   },
